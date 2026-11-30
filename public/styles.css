@@ -322,3 +322,18 @@ footer{position:relative}footer:before{content:"";position:absolute;top:-1px;lef
 .copilot-save-row button{background:#30264a;border:1px solid #65518e;color:#e7dcff;border-radius:7px;padding:9px 12px;font:600 10px "DM Sans";cursor:pointer}
 .copilot-save-row button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:650px){.copilot-save-row{padding:10px 12px}.copilot-save-row label{width:100%}.copilot-save-row select{max-width:none}}
+
+
+/* Live Character & Continuity AI review workspace */
+.canon-ai-review{margin:18px 0 12px;padding:20px;border:1px solid #4a3c70;border-radius:14px;background:linear-gradient(145deg,#17192b,#0d1220 78%);box-shadow:0 15px 45px #0003;position:relative;overflow:hidden}
+.canon-ai-review:before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#9b7aff,#69a9d7,transparent)}
+.canon-ai-heading{display:flex;justify-content:space-between;align-items:center;gap:16px}.canon-ai-heading h4{font:600 20px "Space Grotesk";margin:9px 0}.canon-ai-heading h4 em{font-style:normal;color:#bba5ff}.canon-ai-heading p{max-width:700px;color:#9da8bd;font-size:11px;line-height:1.65;margin:0 0 15px}
+.canon-ai-orbit{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border:1px solid #806ac0;border-radius:50%;color:#d8caff;font-size:22px;box-shadow:0 0 25px #8064d533}
+.canon-ai-review>textarea{width:100%;min-height:100px;padding:12px;border:1px solid #393650;border-radius:9px;background:#111629;color:#e5e8f2;font:12px "DM Sans";resize:vertical}
+.canon-ai-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.canon-ai-actions button{padding:10px 13px;border:1px solid #65558e;border-radius:8px;background:#a184ff20;color:#e5dcff;font:600 10px "DM Sans";cursor:pointer}.canon-ai-actions button:first-child{background:linear-gradient(100deg,#9274ed,#5866bd);border:0}.canon-ai-actions button:disabled{opacity:.4;cursor:not-allowed}
+.canon-ai-status{font-size:10px;line-height:1.5;color:#98a3b9;margin:11px 0}.canon-ai-status.ok{color:#8de0bd}.canon-ai-status.error{color:#ffb6aa}
+.canon-ai-result{padding:14px;border:1px solid #34334e;border-radius:9px;background:#0b1020;color:#d8dced;font-size:11px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;min-height:90px}
+.canon-ai-queue{margin-top:16px}.canon-ai-queue>div:first-child{display:flex;flex-direction:column;gap:4px;margin-bottom:9px}.canon-ai-queue b{font:600 11px "Space Grotesk";color:#d9d0f5}.canon-ai-queue small,.canon-ai-empty{font-size:9px;color:#8994aa}
+.canon-ai-queue-item{padding:11px;margin-top:8px;border:1px solid #34334e;border-radius:8px;background:#111725}.canon-ai-queue-item>div{display:flex;justify-content:space-between;gap:10px}.canon-ai-queue-item b{font-size:10px;overflow-wrap:anywhere}.canon-ai-queue-item small{white-space:nowrap}.canon-ai-queue-item p{font-size:10px;line-height:1.6;color:#aeb8cc;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;margin:8px 0 0}
+@media(max-width:650px){.canon-ai-review{padding:13px}.canon-ai-heading{align-items:flex-start}.canon-ai-heading h4{font-size:17px}.canon-ai-orbit{width:40px;height:40px;flex-basis:40px}.canon-ai-queue-item>div{flex-direction:column;gap:3px}}
+@media(prefers-reduced-motion:reduce){.canon-ai-review *{scroll-behavior:auto}}
