@@ -590,7 +590,7 @@ checkHealth();
   }
  });
  sidebar.querySelectorAll("a[href^='#']").forEach(link=>link.addEventListener("click",closeMenu));
- const entries=[...sidebar.querySelectorAll("a.nav[href^='#']")].map(link=>{
+ const entries=[...sidebar.querySelectorAll("a.nav[href^='#']")].filter(link=>link.getAttribute("href").length>1).map(link=>{
   const target=document.querySelector(link.getAttribute("href"));
   return {label:link.textContent.trim().replace(/\s+/g," "),href:link.getAttribute("href"),target,description:target?.querySelector("h1,h2,h3")?.textContent.trim()||"Open workspace"};
  });
