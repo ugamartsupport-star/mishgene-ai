@@ -108,3 +108,18 @@ checkHealth();
   if(settings){$("project-genre").value=settings[0];promptEl.value=settings[1];promptEl.dispatchEvent(new Event("input"));$("prompt").scrollIntoView({behavior:"smooth",block:"center"});$("prompt").focus();}
  }));
 })();
+
+/* Reveal all creative-universe and project-brain sections with accessible motion. */
+(() => {
+ const reduce=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+ const sections=document.querySelectorAll(".creative-universe,.project-brain");
+ if(reduce){sections.forEach(s=>s.classList.add("is-visible"));return;}
+ if("IntersectionObserver" in window){
+  document.body.classList.add("studio-motion-ready");
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+   if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target);}
+  }),{threshold:.07});
+  sections.forEach(section=>observer.observe(section));
+  document.querySelectorAll(".universe-card").forEach((card,index)=>{card.style.setProperty("--card-order",index);observer.observe(card);});
+ }else{sections.forEach(s=>s.classList.add("is-visible"));}
+})();
