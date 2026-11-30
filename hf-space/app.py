@@ -31,7 +31,8 @@ def generate_video(prompt: str, aspect: str, duration: int, quality: str, style:
         raise gr.Error("Please shorten your prompt to 1,200 characters or fewer.")
     aspect = aspect if aspect in ASPECTS else "16:9"
     width, height = ASPECTS[aspect]
-    # CogVideoX creates a short source scene; the final 30s file loops that scene.\n    frame_count = 49
+    # CogVideoX creates a short source scene; the final 30s file loops that scene.
+    frame_count = 49
     steps = 20 if quality == "detail" else 16
     style_guide = STYLE_GUIDES.get(style, STYLE_GUIDES["cinematic"])
     final_prompt = f"{prompt}. {style_guide} High visual coherence, clear subject, consistent details, polished composition."
@@ -42,7 +43,12 @@ def generate_video(prompt: str, aspect: str, duration: int, quality: str, style:
     frames = result.frames[0]
     fd, output_path = tempfile.mkstemp(suffix=".mp4")
     os.close(fd)
-    export_to_video(frames, output_path, fps=8)\n    extended_path = output_path.replace(".mp4", "-30s.mp4")\n    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()\n    command = [ffmpeg, "-y", "-stream_loop", "-1", "-i", output_path, "-t", "30", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", extended_path]\n    completed = subprocess.run(command, capture_output=True, text=True, timeout=120)\n    if completed.returncode != 0 or not os.path.exists(extended_path):\n        raise gr.Error("The AI scene was created, but the 30-second video extension failed. Please retry.")\n    return extended_path
+    export_to_video(frames, output_path, fps=8)
+    extended_path = output_path.replace(".mp4", "-30s.mp4")\n    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    command = [ffmpeg, "-y", "-stream_loop", "-1", "-i", output_path, "-t", "30", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", extended_path]
+    completed = subprocess.run(command, capture_output=True, text=True, timeout=120)
+    if completed.returncode != 0 or not os.path.exists(extended_path):\n        raise gr.Error("The AI scene was created, but the 30-second video extension failed. Please retry.")
+    return extended_path
 
 
 with gr.Blocks(title="MishGene AI — Free Video Generator") as demo:
