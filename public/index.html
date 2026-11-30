@@ -1,67 +1,30 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0d16">
-  <meta name="description" content="Create AI videos with MishGene AI using free GPU access.">
-  <title>MishGene AI — Imagine. Generate. Share.</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090b14">
+<meta name="description" content="Create cinematic AI videos for YouTube, TikTok, Instagram and more with MishGene AI.">
+<title>MishGene AI — Create beyond imagination</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css">
 </head>
-<body>
-  <div class="shell">
-    <aside class="sidebar">
-      <a class="brand" href="#"><span class="brand-mark">M</span><span>MishGene<span class="brand-ai"> AI</span></span></a>
-      <div class="side-label">WORKSPACE</div>
-      <a class="nav active" href="#"><span>✦</span> Create video</a>
-      <a class="nav" href="#how"><span>▤</span> How it works</a>
-      <div class="side-bottom">
-        <div class="help-card"><div class="help-icon">✧</div><strong>Your ideas, in motion.</strong><p>Describe a scene. Let imagination do the rest.</p></div>
-        <div class="profile"><div class="avatar">MG</div><div><strong>MishGene Studio</strong><small>Free workspace</small></div><span class="dots">•••</span></div>
-      </div>
-    </aside>
-    <main class="main">
-      <header class="topbar"><div class="crumb">Workspace <span>/</span> <b>Create video</b></div><div class="top-actions"><span class="status-dot"></span><span id="mode-label">Checking free GPU…</span><a class="upgrade" href="#how">How it works ↗</a></div></header>
-      <section class="intro">
-        <div class="eyebrow"><span></span> YOUR FREE AI CREATIVE STUDIO</div>
-        <h1>Make something<br><em>extraordinary.</em></h1>
-        <p>Describe your idea and create a video with shared free GPU capacity. Daily usage is limited by the free provider.</p>
-      </section>
-      <section class="workspace">
-        <div class="form-panel">
-          <div class="panel-heading"><div><span class="step">01</span><h2>Describe your video</h2></div><span class="required">PROMPT</span></div>
-          <label class="field-label" for="prompt">What do you want to see?</label>
-          <textarea id="prompt" maxlength="1200" placeholder="A cinematic aerial shot of a quiet tropical island at golden hour, turquoise waves rolling onto a white sand beach, palm trees swaying gently, warm film lighting…"></textarea>
-          <div class="prompt-foot"><span>Be descriptive for the best results</span><span id="char-count">0 / 1200</span></div>
-          <div class="examples"><span>Try:</span><button type="button" class="chip">A futuristic Kampala at night</button><button type="button" class="chip">A product commercial</button></div>
-          <div class="section-divider"></div>
-          <div class="panel-heading compact"><div><span class="step">02</span><h2>Video settings</h2></div></div>
-          <div class="settings-grid">
-            <div><label class="field-label" for="aspect">Aspect ratio</label><select id="aspect"><option value="16:9">Landscape · 16:9</option></select></div>
-            <div><label class="field-label" for="duration">Duration</label><select id="duration"><option value="6">Up to 6 seconds</option></select></div>
-          </div>
-          <button id="generate" class="generate"><span>✦</span> Generate free video <span class="arrow">→</span></button>
-          <p class="fine-print">Free Hugging Face ZeroGPU access has a daily time limit and may have a queue. MishGene AI does not use paid video APIs.</p>
-          <div id="notice" class="notice" role="status" aria-live="polite"></div>
-        </div>
-        <div class="preview-panel">
-          <div class="preview-top"><div><span class="step">PREVIEW</span><h2>Your canvas</h2></div><span class="live-pill"><i></i> FREE GPU</span></div>
-          <div class="canvas" id="canvas">
-            <div class="orb orb-one"></div><div class="orb orb-two"></div><div class="grid-lines"></div>
-            <div class="canvas-content"><div class="sparkle">✧</div><div class="play-symbol">▶</div><h3>Your next big idea<br>starts here.</h3><p>Your generated video will appear here.</p></div>
-            <div class="canvas-bottom"><span>16:9 PREVIEW</span><span>● MISHGENE AI</span></div>
-          </div>
-          <div class="preview-meta"><div><span class="meta-icon">✧</span><div><strong>Free shared GPU</strong><small>Daily usage limits apply</small></div></div><div><span class="meta-icon">◈</span><div><strong>Made for sharing</strong><small>Save your generated clips</small></div></div></div>
-          <div id="result" class="result hidden"></div>
-        </div>
-      </section>
-      <section class="how" id="how"><div class="eyebrow">SIMPLE BY DESIGN</div><h2>From thought to <em>visual story.</em></h2><div class="how-grid"><article><span>01</span><h3>Imagine it</h3><p>Describe the scene, mood, style and details you want.</p></article><article><span>02</span><h3>Use free GPU</h3><p>Your prompt is sent to your configured Hugging Face ZeroGPU Space.</p></article><article><span>03</span><h3>Bring it to life</h3><p>Wait for the shared GPU queue, then preview and save your clip.</p></article></div></section>
-      <footer>© 2026 MishGene AI <span>Made for imagination ✦</span></footer>
-    </main>
-  </div>
-  <script src="/app.js" defer></script>
-</body>
-</html>
+<body><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="shell">
+<aside class="sidebar"><a class="brand" href="#"><span class="brand-mark">M</span><span>MishGene<span class="brand-ai"> AI</span></span></a><div class="side-label">YOUR WORKSPACE</div><a class="nav active" href="#"><span>✦</span> Create video</a><a class="nav" href="#formats"><span>▦</span> Social formats</a><a class="nav" href="#how"><span>▤</span> How it works</a><div class="side-bottom"><div class="help-card"><div class="help-icon">✧</div><strong>Ideas deserve to move.</strong><p>Turn a clear creative brief into a visual story worth sharing.</p></div><div class="profile"><div class="avatar">MG</div><div><strong>MishGene Studio</strong><small>Free creative workspace</small></div><span class="dots">•••</span></div></div></aside>
+<main class="main"><header class="topbar"><div class="crumb">Workspace <span>/</span> <b>Create video</b></div><div class="top-actions"><span class="status-dot"></span><span id="mode-label">Checking free GPU…</span><a class="upgrade" href="#how">Studio guide ↗</a></div></header>
+<section class="hero"><div class="hero-copy"><div class="eyebrow"><span></span> YOUR FREE AI CREATIVE STUDIO</div><h1>Dream it.<br><em>Direct the extraordinary.</em></h1><p>Craft cinematic scenes, shape your frame for every platform, and bring your ideas to life.</p><div class="hero-tags"><span>✦ Text to video</span><span>◈ Social-ready framing</span><span>⌁ No paid video API</span></div></div><div class="hero-art" aria-hidden="true"><div class="art-ring ring-one"></div><div class="art-ring ring-two"></div><div class="art-core">✧</div><span class="art-caption">IMAGINATION<br>IN MOTION</span></div></section>
+<section class="workspace"><div class="form-panel"><div class="panel-heading"><div><span class="step">01</span><h2>Describe your vision</h2></div><span class="required">CREATIVE BRIEF</span></div>
+<label class="field-label" for="prompt">What should happen in your video?</label><textarea id="prompt" maxlength="1200" placeholder="A cinematic drone shot gliding above Kampala at golden hour. Warm sunlight reflects off modern buildings, traffic flows below, atmospheric clouds, smooth camera movement, rich natural colors…"></textarea><div class="prompt-foot"><span>Include subject, setting, action, camera and mood</span><span id="char-count">0 / 1200</span></div>
+<div class="examples"><span>QUICK START</span><button type="button" class="chip" data-prompt="city">Kampala at night</button><button type="button" class="chip" data-prompt="product">Luxury product ad</button><button type="button" class="chip" data-prompt="nature">Dreamlike nature</button></div>
+<div class="section-divider"></div><div class="panel-heading compact"><div><span class="step">02</span><h2>Shape your video</h2></div><span class="required">OUTPUT SETTINGS</span></div>
+<div class="settings-grid">
+<div class="setting-wide"><label class="field-label" for="aspect">Platform / aspect ratio</label><select id="aspect"><option value="16:9">YouTube · Landscape 16:9</option><option value="9:16">TikTok / Reels / Shorts · 9:16</option><option value="1:1">Instagram · Square 1:1</option><option value="4:5">Instagram feed · Portrait 4:5</option></select></div>
+<div><label class="field-label" for="duration">Clip length</label><select id="duration"><option value="4">Short · about 4 seconds</option><option value="6" selected>Standard · about 6 seconds</option></select></div>
+<div><label class="field-label" for="quality">Render profile</label><select id="quality"><option value="balanced" selected>Balanced · faster</option><option value="detail">Detail · more steps</option></select></div>
+<div class="setting-wide"><label class="field-label" for="style">Visual direction</label><select id="style"><option value="cinematic">Cinematic realism</option><option value="photoreal">Photorealistic</option><option value="animation">Premium 3D animation</option><option value="commercial">Luxury commercial</option><option value="fantasy">Epic fantasy</option></select></div></div>
+<div class="quality-note"><span>✧</span><p><strong>Designed for beautiful results.</strong> The free model currently renders at model-native, roughly 480p-class quality. True 1080p/4K upscaling is not included.</p></div>
+<button id="generate" class="generate"><span>✦</span> Create my video <span class="arrow">→</span></button><p class="fine-print">Free shared GPU has a daily usage allowance and may have a queue. No paid video provider or surprise billing.</p><div id="notice" class="notice" role="status" aria-live="polite"></div></div>
+<div class="preview-panel"><div class="preview-top"><div><span class="step">YOUR OUTPUT</span><h2>Creative preview</h2></div><span class="live-pill"><i></i> FREE GPU</span></div>
+<div class="canvas" id="canvas"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="grid-lines"></div><div class="canvas-content"><div class="sparkle">✧</div><div class="play-symbol">▶</div><h3>Your story<br>starts here.</h3><p>Your finished video will appear in this space.</p></div><div class="canvas-bottom"><span id="preview-format">16:9 · LANDSCAPE</span><span>● MISHGENE AI</span></div></div>
+<div class="preview-meta"><div><span class="meta-icon">✧</span><div><strong>Shared free GPU</strong><small>Queue and daily limits apply</small></div></div><div><span class="meta-icon">◈</span><div><strong>Ready to share</strong><small>Open or save your video</small></div></div></div><div id="result" class="result hidden"></div><div class="preview-tip"><span>PRO TIP</span> Great prompts describe a clear subject, one main action, camera movement, lighting and atmosphere.</div></div></section>
+<section class="formats" id="formats"><div class="eyebrow">MADE FOR EVERY FEED</div><h2>One idea. <em>Every screen.</em></h2><div class="format-grid"><article><span class="ratio-box landscape"></span><div><strong>YouTube & web</strong><small>16:9 · Landscape</small></div></article><article><span class="ratio-box portrait"></span><div><strong>TikTok, Reels & Shorts</strong><small>9:16 · Full-screen vertical</small></div></article><article><span class="ratio-box square"></span><div><strong>Instagram posts</strong><small>1:1 · Square</small></div></article><article><span class="ratio-box feed"></span><div><strong>Instagram feed</strong><small>4:5 · Portrait</small></div></article></div></section>
+<section class="how" id="how"><div class="eyebrow">SIMPLE BY DESIGN</div><h2>From thought to <em>visual story.</em></h2><div class="how-grid"><article><span>01</span><h3>Imagine it</h3><p>Describe the subject, action, camera, lighting and mood.</p></article><article><span>02</span><h3>Choose your frame</h3><p>Pick a social platform, short duration and visual direction.</p></article><article><span>03</span><h3>Create & share</h3><p>Wait for the shared GPU, preview your clip and save it.</p></article></div></section>
+<footer>© 2026 MishGene AI <span>Made for imagination ✦</span></footer></main></div><script src="/app.js" defer></script></body></html>
