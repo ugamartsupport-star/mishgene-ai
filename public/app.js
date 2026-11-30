@@ -397,3 +397,80 @@ checkHealth();
  $("se-export").addEventListener("click",()=>{const data={title:$("se-title").textContent,format:get("se-format"),music:get("se-music"),notes:get("se-notes"),text:get("se-output"),exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="mishgene-sound-edit-plan.json";a.click();URL.revokeObjectURL(url);$("se-status").textContent="JSON export prepared."});
  const old=saved(key);if(old){$("se-output").value=old.text||"";$("se-title").textContent=old.title||"Saved post-production plan";if(old.format)$("se-format").value=old.format;if(old.music)$("se-music").value=old.music;if(old.notes)$("se-notes").value=old.notes;}
 })();
+
+ 
+/* Production Bible & Asset Continuity: local-first production asset register. */
+(() => {
+ const $=id=>document.getElementById(id);
+ if(!$("pb-add"))return;
+ const key="mishgene-production-bible-v1";
+ const read=()=>{try{const v=JSON.parse(localStorage.getItem(key)||"{}");return {assets:Array.isArray(v.assets)?v.assets:[],scenes:Array.isArray(v.scenes)?v.scenes:[]};}catch{return {assets:[],scenes:[]};}};
+ let data=read();
+ const save=message=>{try{localStorage.setItem(key,JSON.stringify(data));$("pb-status").textContent=message||"Production bible saved in this browser."; $("pb-status").classList.add("saved");return true;}catch{$("pb-status").textContent="Browser storage is full or unavailable. Export a backup and clear space.";return false;}};
+ const node=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;};
+ const assetFields=["pb-type","pb-name","pb-owner","pb-scenes","pb-details","pb-state"];
+ const val=id=>($(id)?.value||"").trim();
+ function render(){
+  const root=$("pb-list"),filter=val("pb-filter");root.replaceChildren();
+  const items=data.assets.filter(a=>filter==="All assets"||a.type===filter);
+  $("pb-count").textContent=data.assets.length+" asset"+(data.assets.length===1?"":"s");
+  if(!items.length){root.append(node("p","memory-empty",data.assets.length?"No assets in this category.":"No production assets saved yet. Add your first location, costume or prop."));}
+  items.forEach(asset=>{
+   const card=node("article","memory-card"),top=node("div","memory-card-top");
+   top.append(node("strong","",asset.name),node("span","memory-tag",asset.type),node("span","memory-tag",asset.state));
+   const del=node("button","memory-delete","Delete");del.type="button";del.setAttribute("aria-label","Delete "+asset.name);
+   del.addEventListener("click",()=>{data.assets=data.assets.filter(x=>x.id!==asset.id);save("Asset removed from your production bible.");render();});
+   top.append(del);card.append(top);
+   if(asset.owner)card.append(node("p","memory-detail","Character / department: "+asset.owner));
+   if(asset.scenes)card.append(node("p","memory-detail","Scenes: "+asset.scenes));
+   if(asset.details)card.append(node("p","memory-detail",asset.details));
+   root.append(card);
+  });
+  renderScenes();
+ }
+ function renderScenes(){
+  const root=$("pb-scenes-list");root.replaceChildren();
+  if(!data.scenes.length){root.append(node("p","memory-empty","Save a screenplay first, then build your scene checklist."));return;}
+  data.scenes.forEach((scene,index)=>{
+   const card=node("article","production-scene"),head=node("div","production-scene-head");
+   head.append(node("strong","",scene.slug),node("span","memory-tag","Scene "+(index+1)));card.append(head);
+   const list=node("div","production-task-list");
+   scene.tasks.forEach((task,ti)=>{
+    const label=node("label","production-task"),input=node("input","");
+    input.type="checkbox";input.checked=!!task.done;
+    input.addEventListener("change",()=>{data.scenes[index].tasks[ti].done=input.checked;save("Scene checklist progress saved.");label.classList.toggle("is-done",input.checked);});
+    const span=node("span","",task.label);label.classList.toggle("is-done",input.checked);label.append(input,span);list.append(label);
+   });
+   card.append(list);root.append(card);
+  });
+ }
+ $("pb-add").addEventListener("click",()=>{
+  if(!val("pb-name")){$("pb-name").focus();$("pb-status").textContent="Enter an asset or location name first.";return;}
+  const [type,name,owner,scenes,details,state]=assetFields.map(val);
+  data.assets.unshift({id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7),type,name,owner,scenes,details,state,createdAt:new Date().toISOString()});
+  if(save("Asset added to your production bible.")){assetFields.forEach(id=>$(id).value="");$("pb-type").value=type;$("pb-state").value="To source / confirm";render();}
+ });
+ $("pb-filter").addEventListener("change",render);
+ $("pb-build").addEventListener("click",()=>{
+  let script=null;try{script=JSON.parse(localStorage.getItem("mishgene-screenplay-v1")||"null");}catch{}
+  const source=(script?.text||"").trim();
+  const slugs=source.split(/\r?\n/).map(line=>line.trim()).filter(line=>/^(INT\.|EXT\.|INT\/EXT\.|I\/E\.)/i.test(line));
+  if(!slugs.length){$("pb-status").textContent="No screenplay scene headings found. Draft and save a screenplay first.";return;}
+  const tasks=["Confirm location access, permissions and weather plan","Check cast, costume and wardrobe continuity","Prepare scene-specific props and set dressing","Confirm sound, power, safety and crew requirements","Capture reference photos and record end-of-scene asset states"];
+  data.scenes=slugs.map(slug=>({slug,tasks:tasks.map(label=>({label,done:false}))}));
+  if(save("Built "+slugs.length+" scene checklists from your saved screenplay. Review and adapt each task."))renderScenes();
+ });
+ $("pb-export").addEventListener("click",()=>{
+  const payload={app:"MishGene AI",type:"production-bible",version:1,exportedAt:new Date().toISOString(),...data};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="mishgene-production-bible.json";a.click();URL.revokeObjectURL(url);$("pb-status").textContent="Production bible backup exported.";
+ });
+ $("pb-import").addEventListener("click",()=>$("pb-import-file").click());
+ $("pb-import-file").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];if(!file)return;
+  try{const incoming=JSON.parse(await file.text());if(incoming.app!=="MishGene AI"||incoming.type!=="production-bible"||!Array.isArray(incoming.assets)||!Array.isArray(incoming.scenes))throw new Error("This is not a MishGene production bible backup.");
+   data={assets:incoming.assets,scenes:incoming.scenes};if(save("Production bible backup imported."))render();
+  }catch(error){$("pb-status").textContent="Import failed: "+error.message;}event.target.value="";
+ });
+ render();
+})();
