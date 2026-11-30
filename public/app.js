@@ -105,7 +105,10 @@ checkHealth();
    animation:["animation","A richly designed animated fantasy scene with expressive characters, a coherent visual world, clear action and cinematic movement."],
    commercial:["commercial","A polished brand or product film with a clear value proposition, premium lighting, deliberate camera movement and a memorable final frame."]
   }[kind];
-  if(settings){$("project-genre").value=settings[0];promptEl.value=settings[1];promptEl.dispatchEvent(new Event("input"));$("prompt").scrollIntoView({behavior:"smooth",block:"center"});$("prompt").focus();}
+  if(settings){
+   $("project-genre").value=settings[0];promptEl.value=settings[1];promptEl.dispatchEvent(new Event("input"));
+   window.location.hash="#studio-"+kind;
+  }
  }));
 })();
 
@@ -562,54 +565,123 @@ checkHealth();
  render();
 })();
 
-/* Workspace command header: responsive navigation and searchable section index. */
+/* MishGene multi-page workspace router and command header. */
 (() => {
  const $=id=>document.getElementById(id);
- const shell=document.querySelector(".shell"),sidebar=$("workspace-sidebar"),toggle=$("menu-toggle");
+ const shell=document.querySelector(".shell"),main=document.querySelector(".main");
+ const sidebar=$("workspace-sidebar"),toggle=$("menu-toggle");
  const search=$("workspace-search"),results=$("workspace-search-results");
- if(!shell||!sidebar||!toggle||!search||!results)return;
- const closeMenu=()=>{
-  sidebar.classList.remove("open");shell.classList.remove("menu-open");
-  toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Open navigation menu");
+ if(!shell||!main||!sidebar||!toggle||!search||!results)return;
+ const header=main.querySelector(".topbar");
+ const pageHeading=document.createElement("div");
+ pageHeading.className="mg-page-heading";pageHeading.id="mg-page-heading";pageHeading.hidden=true;
+ pageHeading.innerHTML='<a class="mg-back-home" href="#home">← Dashboard</a><div><span class="mg-page-kicker">MISHGENE CREATIVE WORKSPACE</span><h1 id="mg-page-title"></h1><p id="mg-page-description"></p></div>';
+ header.insertAdjacentElement("afterend",pageHeading);
+ const routeInfo={
+  home:{title:"Your creative universe",description:"Choose a studio and move from your first idea to a finished production.",selectors:[".hero","#creative-universe"]},
+  "create-video":{title:"AI Video Generator",description:"Turn a written creative brief into a video using the shared free GPU.",selectors:[".workspace"]},
+  "neural-interface":{title:"Creative systems map",description:"Explore how MishGene's creative workspaces fit together.",selectors:["#neural-interface"]},
+  "universe-graph":{title:"Film Universe Knowledge Graph",description:"Inspect the characters, scenes, canon and assets saved in this browser.",selectors:["#universe-graph"]},
+  "creative-copilot":{title:"Creative Copilot",description:"Develop stories, challenge ideas and review continuity with the connected AI model.",selectors:["#creative-copilot"]},
+  "production-command":{title:"Production Command Center",description:"Track progress across your creative workspaces and back up your project.",selectors:["#production-command"]},
+  "project-brain":{title:"Project Brain & Memory",description:"Save the story world, character bible and rules that should stay consistent.",selectors:["#project-brain"]},
+  "story-workshop":{title:"Story Development Lab",description:"Shape a premise into a structured story blueprint.",selectors:["#story-workshop"]},
+  "continuity-lab":{title:"Character & Continuity",description:"Manage character profiles and the facts your story must preserve.",selectors:["#continuity-lab"]},
+  "screenplay-lab":{title:"Screenplay Workshop",description:"Build and edit a scene-by-scene screenplay draft.",selectors:["#screenplay-lab"]},
+  "storyboard-lab":{title:"AI Director & Storyboard Studio",description:"Translate screenplay scenes into a practical shot plan.",selectors:["#storyboard-lab"]},
+  "sound-edit-lab":{title:"Sound & Edit Studio",description:"Plan sound cues, music direction, subtitles and editing flow.",selectors:["#sound-edit-lab"]},
+  "production-breakdown":{title:"AI Production Breakdown",description:"Review cast, locations, props and scene requirements before production.",selectors:["#production-breakdown"]},
+  "production-bible":{title:"Production Bible & Asset Continuity",description:"Keep locations, costumes, props and scene requirements organised.",selectors:["#production-bible"]},
+  guide:{title:"Studio guide & formats",description:"Learn the workflow and choose the right frame for every platform.",selectors:["#formats","#how"]}
  };
+ const studioInfo={
+  movie:{title:"Movie & Series Studio",kicker:"LONG-FORM STORYTELLING",description:"Develop feature films, episodic drama, trailers and scene-by-scene productions.",primary:"Develop the story",target:"story-workshop"},
+  comedy:{title:"Comedy Studio",kicker:"COMEDY & ENTERTAINMENT",description:"Build sketches, sitcom ideas, funny reactions, escalating misunderstandings and memorable punchlines.",primary:"Write a comedy concept",target:"story-workshop"},
+  social:{title:"Social Creator Studio",kicker:"SHORT-FORM & SOCIAL",description:"Create hooks, Shorts, Reels, TikTok videos, explainers and creator campaigns.",primary:"Create a social video",target:"create-video"},
+  documentary:{title:"Documentary & Culture Studio",kicker:"REAL-WORLD STORYTELLING",description:"Plan respectful documentaries about people, places, heritage, education and travel.",primary:"Build the documentary story",target:"story-workshop"},
+  animation:{title:"Animation & Fantasy Studio",kicker:"IMAGINED WORLDS",description:"Create animated worlds, children's stories, fantasy adventures and science-fiction concepts.",primary:"Build an animated world",target:"story-workshop"},
+  commercial:{title:"Commercial & Music Video Studio",kicker:"BRANDS & CAMPAIGNS",description:"Plan product adverts, brand films, promotional videos and music visuals.",primary:"Create a campaign video",target:"create-video"}
+ };
+ let studioPage=null;
+ const pageNodes=[...main.children].filter(node=>node!==header&&node!==pageHeading);
+ const closeMenu=()=>{sidebar.classList.remove("open");shell.classList.remove("menu-open");toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Open navigation menu");};
  toggle.addEventListener("click",()=>{
-  const opening=window.matchMedia("(max-width: 650px)").matches
-   ? !sidebar.classList.contains("open")
-   : !shell.classList.contains("sidebar-collapsed");
-  if(window.matchMedia("(max-width: 650px)").matches){
-   sidebar.classList.toggle("open",opening);shell.classList.toggle("menu-open",opening);
-  }else shell.classList.toggle("sidebar-collapsed",!opening);
-  toggle.setAttribute("aria-expanded",String(opening));
-  toggle.setAttribute("aria-label",opening?"Close navigation menu":"Open navigation menu");
+  const mobile=window.matchMedia("(max-width: 650px)").matches;
+  const opening=mobile?!sidebar.classList.contains("open"):shell.classList.contains("sidebar-collapsed");
+  if(mobile){sidebar.classList.toggle("open",opening);shell.classList.toggle("menu-open",opening);}
+  else shell.classList.toggle("sidebar-collapsed",!opening);
+  toggle.setAttribute("aria-expanded",String(opening));toggle.setAttribute("aria-label",opening?"Close navigation menu":"Open navigation menu");
  });
  shell.addEventListener("click",event=>{if(event.target===shell&&shell.classList.contains("menu-open"))closeMenu();});
  document.addEventListener("keydown",event=>{
   if(event.key==="Escape"){results.hidden=true;closeMenu();}
-  if(event.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"")){
-   event.preventDefault();search.focus();
+  if(event.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"")){event.preventDefault();search.focus();}
+ });
+ function buildStudio(kind){
+  const item=studioInfo[kind];if(!item)return null;
+  const section=document.createElement("section");section.className="mg-studio-page";
+  const hero=document.createElement("div");hero.className="mg-studio-hero";
+  const copy=document.createElement("div"),kicker=document.createElement("span"),title=document.createElement("h2"),desc=document.createElement("p"),tags=document.createElement("div");
+  kicker.className="mg-page-kicker";kicker.textContent=item.kicker;title.textContent=item.title;desc.textContent=item.description;tags.className="mg-studio-tags";
+  ["PROJECT MEMORY","CREATIVE PLANNING","VIDEO WORKFLOW"].forEach(label=>{const tag=document.createElement("span");tag.textContent=label;tags.append(tag);});
+  copy.append(kicker,title,desc,tags);
+  const art=document.createElement("div");art.className="mg-studio-art";art.innerHTML='<span class="mg-art-orbit"></span><span class="mg-art-core">M✦</span><small>CREATIVE SYSTEM / ACTIVE</small>';
+  hero.append(copy,art);
+  const actions=document.createElement("div");actions.className="mg-studio-actions";
+  const primary=document.createElement("a");primary.className="mg-primary-action";primary.href="#"+item.target;primary.textContent=item.primary+" →";
+  const video=document.createElement("a");video.className="mg-secondary-action";video.href="#create-video";video.textContent="Open video generator";
+  const memory=document.createElement("a");memory.className="mg-secondary-action";memory.href="#project-brain";memory.textContent="Open project memory";
+  actions.append(primary,video,memory);
+  const note=document.createElement("p");note.className="mg-studio-note";note.textContent="Your project notes remain saved in this browser. Review AI-generated ideas and verify factual, cultural and production details before approving them.";
+  section.append(hero,actions,note);return section;
+ }
+ function routeFromHash(){
+  const raw=(location.hash||"#home").slice(1);
+  if(raw.startsWith("studio-"))return {key:"studio",kind:raw.slice(7)};
+  if(["formats","how"].includes(raw))return {key:"guide"};
+  if(["create-video","workspace"].includes(raw))return {key:"create-video"};
+  if(["home",""].includes(raw)||raw==="creative-universe")return {key:"home"};
+  return routeInfo[raw]?{key:raw}:{key:"home"};
+ }
+ function render(){
+  const route=routeFromHash(),info=routeInfo[route.key]||routeInfo.home;
+  pageNodes.forEach(node=>node.hidden=true);
+  if(studioPage){studioPage.remove();studioPage=null;}
+  if(route.key==="studio"){
+   if(!studioInfo[route.kind]){location.hash="#home";return;}
+   studioPage=buildStudio(route.kind);pageHeading.insertAdjacentElement("afterend",studioPage);
+  }else info.selectors.forEach(selector=>main.querySelectorAll(selector).forEach(node=>{if(node!==pageHeading)node.hidden=false;}));
+  const home=route.key==="home";pageHeading.hidden=home;
+  if(!home){$("mg-page-title").textContent=route.key==="studio"?studioInfo[route.kind].title:info.title;$("mg-page-description").textContent=route.key==="studio"?studioInfo[route.kind].description:info.description;}
+  const footer=main.querySelector("footer");if(footer)footer.hidden=!home;
+  sidebar.querySelectorAll("a.nav").forEach(link=>{const href=(link.getAttribute("href")||"").slice(1);link.classList.toggle("active",href===route.key||(route.key==="studio"&&href==="creative-universe"));});
+  closeMenu();results.hidden=true;window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  document.title=(route.key==="studio"?studioInfo[route.kind].title:info.title)+" · MishGene AI";
+ }
+ document.addEventListener("click",event=>{
+  const link=event.target.closest('a[href^="#"]');if(!link)return;
+  const hash=link.getAttribute("href");if(!hash||hash==="#")return;
+  const target=hash.slice(1);
+  if(routeInfo[target]||target==="home"||target==="create-video"||target==="workspace"||target==="creative-universe"||target==="formats"||target==="how"||target.startsWith("studio-")){
+   event.preventDefault();if(location.hash!==hash)location.hash=hash;else render();
   }
  });
- sidebar.querySelectorAll("a[href^='#']").forEach(link=>link.addEventListener("click",closeMenu));
- const entries=[...sidebar.querySelectorAll("a.nav[href^='#']")].filter(link=>link.getAttribute("href").length>1).map(link=>{
-  const target=document.querySelector(link.getAttribute("href"));
-  return {label:link.textContent.trim().replace(/\s+/g," "),href:link.getAttribute("href"),target,description:target?.querySelector("h1,h2,h3")?.textContent.trim()||"Open workspace"};
- });
- const render=()=>{
-  const q=search.value.trim().toLocaleLowerCase();results.replaceChildren();
-  if(!q){results.hidden=true;return;}
-  const matches=entries.filter(item=>(item.label+" "+item.description+" "+(item.target?.textContent||"")).toLocaleLowerCase().includes(q)).slice(0,8);
-  if(!matches.length){const empty=document.createElement("div");empty.className="workspace-search-empty";empty.textContent="No matching workspace found. Try a tool or studio name.";results.append(empty);}
+ const entries=[
+  ["Create video","AI video generator","#create-video"],["Movie & series studio","Feature films and episodes","#studio-movie"],["Comedy studio","Sketches and funny videos","#studio-comedy"],["Social creator studio","Shorts, Reels and TikTok","#studio-social"],["Documentary & culture","Real-world stories","#studio-documentary"],["Animation & fantasy","Animated and imagined worlds","#studio-animation"],["Commercial & music video","Brand films and campaigns","#studio-commercial"],
+  ["Creative Copilot","AI writing assistant","#creative-copilot"],["Creative systems map","Workspace network","#neural-interface"],["Film universe graph","Saved project knowledge","#universe-graph"],["Project Brain","Story memory and canon","#project-brain"],["Story Development Lab","Premise and blueprint","#story-workshop"],["Character & Continuity","Characters and facts","#continuity-lab"],["Screenplay Workshop","Scene-by-scene script","#screenplay-lab"],["AI Director & Storyboard","Shot planning","#storyboard-lab"],["Sound & Edit Studio","Post-production planning","#sound-edit-lab"],["Production Command Center","Project overview and backup","#production-command"],["AI Production Breakdown","Cast, locations and props","#production-breakdown"],["Production Bible","Assets and readiness","#production-bible"],["Studio guide & formats","How MishGene works","#formats"]
+ ];
+ const renderSearch=()=>{
+  const q=search.value.trim().toLocaleLowerCase();results.replaceChildren();if(!q){results.hidden=true;return;}
+  const matches=entries.filter(item=>(item[0]+" "+item[1]).toLocaleLowerCase().includes(q)).slice(0,8);
+  if(!matches.length){const empty=document.createElement("div");empty.className="workspace-search-empty";empty.textContent="No matching workspace found. Try a studio or tool name.";results.append(empty);}
   matches.forEach(item=>{
    const button=document.createElement("button");button.type="button";button.className="workspace-search-result";button.setAttribute("role","option");
-   const glyph=document.createElement("span");glyph.textContent="✧";
-   const copy=document.createElement("span"),name=document.createElement("strong"),detail=document.createElement("small");
-   name.textContent=item.label;detail.textContent=item.description;copy.append(name,detail);button.append(glyph,copy);
-   button.addEventListener("click",()=>{results.hidden=true;search.value="";item.target?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});closeMenu();});
-   results.append(button);
-  });
-  results.hidden=false;
+   const glyph=document.createElement("span");glyph.textContent="✧";const copy=document.createElement("span"),name=document.createElement("strong"),detail=document.createElement("small");
+   name.textContent=item[0];detail.textContent=item[1];copy.append(name,detail);button.append(glyph,copy);
+   button.addEventListener("click",()=>{search.value="";results.hidden=true;location.hash=item[2];});results.append(button);
+  });results.hidden=false;
  };
- search.addEventListener("input",render);
- search.addEventListener("focus",render);
+ search.addEventListener("input",renderSearch);search.addEventListener("focus",renderSearch);
  document.addEventListener("click",event=>{if(!event.target.closest(".topbar-search-wrap"))results.hidden=true;});
+ window.addEventListener("hashchange",render);render();
 })();
