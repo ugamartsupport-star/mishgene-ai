@@ -123,3 +123,57 @@ checkHealth();
   document.querySelectorAll(".universe-card").forEach((card,index)=>{card.style.setProperty("--card-order",index);observer.observe(card);});
  }else{sections.forEach(s=>s.classList.add("is-visible"));}
 })();
+
+
+/* Story Development Lab: deterministic, local-first story planning. */
+(() => {
+ const byId=id=>document.getElementById(id);
+ const fields=["story-title","story-format","story-genre","story-premise","story-cast","story-rules"];
+ const output=byId("story-output"),status=byId("story-status");
+ const projectKey="mishgene-project-brain-v1",storyKey="mishgene-story-lab-v1";
+ const clean=s=>(s||"").trim();
+ const titleCase=s=>s? s.charAt(0).toUpperCase()+s.slice(1):"Your story";
+ const sentence=s=>{s=clean(s).replace(/[.!?]+$/,"");return s?s+".":""};
+ const value=id=>clean(byId(id)?.value);
+ const read=()=>Object.fromEntries(fields.map(id=>[id,byId(id).value]));
+ const write=data=>fields.forEach(id=>{if(typeof data[id]==="string")byId(id).value=data[id];});
+ function develop(){
+  const premise=value("story-premise"),title=value("story-title")||"Untitled project",format=value("story-format"),genre=value("story-genre")||"Drama";
+  if(premise.length<20){status.textContent="Add a little more detail to your premise (at least 20 characters) before developing the plan.";byId("story-premise").focus();return;}
+  const cast=value("story-cast").split(/\n+/).map(x=>clean(x)).filter(Boolean);
+  const rules=value("story-rules");
+  const hero=cast[0]?.split(/[—–-]/)[0]?.trim()||"the central character";
+  const antagonist=cast[1]?.split(/[—–-]/)[0]?.trim()||"the opposing force";
+  const acts=[
+   ["ACT I — THE SETUP","Introduce "+hero+", their ordinary world, the central desire and the pressure that makes change unavoidable.", "Opening image: show the world and tone. Establish the protagonist's goal and the personal reason it matters. Introduce the key relationship and the first obstacle. Inciting incident: an event disrupts the status quo. Act turn: the protagonist makes a choice that commits them to the journey."],
+   ["ACT II — THE CONFRONTATION","Make every attempt to reach the goal create a harder problem.", "Early complications: test the protagonist's plan and reveal the cost of failure. Midpoint: a discovery, reversal or victory changes what the protagonist believes. Escalation: relationships fracture, resources shrink and the opposing force adapts. Low point: the protagonist faces the consequence of their flaw or earlier choice."],
+   ["ACT III — THE RESOLUTION","Force a decisive choice that resolves the central conflict and changes the protagonist.", "Climax: the protagonist acts on what they have learned; make the resolution depend on their choices. Show the cost and consequence. Resolve the main relationship and central question. Final image: echo the opening image while showing what has changed."]
+  ];
+  const series=format==="series",comedy=format==="comedy",social=format==="social",doc=format==="documentary";
+  const sceneCount=social?5:comedy?7:series?8:doc?7:10;
+  const sceneBeats=social?["Hook: an arresting image or question","Context: why this matters now","Build: show the key action or evidence","Payoff: reveal the result or emotional turn","Close: one memorable takeaway or call to action"]:comedy?["Set-up: establish a relatable situation","Want: show what the character is trying to do","First complication: a small misunderstanding","Escalation: the attempted fix makes it worse","Reversal: reveal an unexpected truth","Big laugh: the strongest visual or verbal payoff","Button: a short final tag or reaction"]:["Opening image and world introduction","Protagonist goal and emotional need","Inciting event / central question","First major choice and point of no return","Midpoint revelation or reversal","Crisis: the plan fails and stakes peak","Climax: decisive action and confrontation","Resolution: consequence and changed world"];
+  const episodeList=series?["Episode 1 — The spark: introduce the world, protagonist and season question","Episode 2 — New rules: the first plan creates an unexpected cost","Episode 3 — Pressure: deepen relationships and reveal a hidden motive","Episode 4 — The turn: a major discovery changes the direction","Episode 5 — Fracture: alliances break and the stakes become personal","Episode 6 — The reckoning: choices collide and the season question reaches a turning point"]:null;
+  const lines=[];
+  lines.push(title.toUpperCase(),"=".repeat(Math.min(50,title.length+8)),"FORMAT: "+({film:"Feature film",series:"Series / episodic drama",comedy:"Comedy / sketch",social:"Short social video",documentary:"Documentary"}[format]),"GENRE / TONE: "+genre,"","CORE PREMISE",sentence(premise),"","WORKING LOGLINE","When "+hero+" is pushed into the heart of this situation, they must pursue a meaningful goal while facing "+antagonist+", forcing a choice that tests what matters most.","","STORY ENGINE","• Protagonist: "+hero+" — define a visible goal and a deeper emotional need.","• Opposition: "+antagonist+" — give the opposing force a credible motive, not just a desire to be evil.","• Stakes: what is lost if the protagonist fails? Make the consequence specific and personal.","• Theme question: what belief will the protagonist have to challenge?","");
+  if(series){lines.push("SEASON / EPISODE ROADMAP");episodeList.forEach(x=>lines.push("• "+x));lines.push("");}
+  lines.push("THREE-ACT STRUCTURE");
+  acts.forEach(([name,summary,beats])=>{lines.push(name,summary,beats,"");});
+  lines.push("SCENE / SEQUENCE BREAKDOWN");
+  sceneBeats.slice(0,sceneCount).forEach((beat,i)=>lines.push(String(i+1).padStart(2,"0")+". "+beat+"\n   Purpose: move the plot, reveal character or change the audience's understanding.\n   Visual: choose one clear action, location and camera idea."));
+  lines.push("","CHARACTER BIBLE — DEVELOPMENT PROMPTS");
+  (cast.length?cast:[hero,antagonist]).forEach((c,i)=>lines.push((i+1)+". "+c+"\n   Define: visual identity, age range if relevant, wardrobe, voice, personality, desire, fear, secret, relationship to others and how they change."));
+  lines.push("","CONTINUITY CHECKLIST","• Keep names, appearance, wardrobe and voice consistent between scenes.","• Track time of day, dates, travel, injuries, props and who knows each secret.","• Record locations and geography; do not teleport characters between scenes.","• Preserve established relationships and consequences of earlier choices.","• Check that every scene changes information, emotion or the situation.");
+  if(rules)lines.push("","USER-DEFINED CANON — PRESERVE THESE FACTS",rules);
+  lines.push("","NEXT WRITING PASS","1. Replace generic beats with specific events from your world.","2. Give every major character a distinct voice and a choice that affects the plot.","3. Write scene objectives, conflict and outcome before drafting dialogue.","4. Verify cultural, historical or technical facts independently when accuracy matters.","5. Save this blueprint and update the continuity notes after each revision.");
+  const text=lines.join("\n");
+  output.textContent=text;byId("story-output-title").textContent=titleCase(title)+" — working blueprint";
+  try{localStorage.setItem(storyKey,JSON.stringify({fields:read(),blueprint:text,updatedAt:new Date().toISOString()}));status.textContent="Blueprint created and saved in this browser. Edit the inputs and develop again to revise it.";}catch{status.textContent="Blueprint created. Browser storage is unavailable, so export a backup to keep it.";}
+ }
+ byId("develop-story")?.addEventListener("click",develop);
+ byId("copy-story")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(output.textContent);status.textContent="Story blueprint copied.";}catch{status.textContent="Copy is unavailable in this browser. Select the blueprint text and copy it manually.";}});
+ byId("save-story")?.addEventListener("click",()=>{const data=read();const project={ "project-name":data["story-title"],"project-genre":data["story-format"],"project-story":data["story-premise"],"project-characters":data["story-cast"],"project-rules":data["story-rules"]};try{localStorage.setItem(projectKey,JSON.stringify(project));localStorage.setItem(storyKey,JSON.stringify({fields:data,blueprint:output.textContent,updatedAt:new Date().toISOString()}));status.textContent="Story inputs and blueprint saved to Project Brain on this device.";}catch{status.textContent="Could not save. Export a memory backup instead.";}});
+ byId("export-brain")?.addEventListener("click",()=>{const payload={app:"MishGene AI",version:1,exportedAt:new Date().toISOString(),projectBrain:JSON.parse(localStorage.getItem(projectKey)||"null"),storyLab:JSON.parse(localStorage.getItem(storyKey)||"null")};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="mishgene-story-memory.json";a.click();URL.revokeObjectURL(url);status.textContent="Memory backup exported. Keep the JSON file somewhere safe." ;});
+ byId("import-brain")?.addEventListener("click",()=>byId("import-brain-file").click());
+ byId("import-brain-file")?.addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.app!=="MishGene AI")throw new Error("This is not a MishGene backup.");if(data.projectBrain)localStorage.setItem(projectKey,JSON.stringify(data.projectBrain));if(data.storyLab){localStorage.setItem(storyKey,JSON.stringify(data.storyLab));write(data.storyLab.fields||{});if(data.storyLab.blueprint)output.textContent=data.storyLab.blueprint;}status.textContent="Backup imported into this browser.";}catch(err){status.textContent="Import failed: "+err.message;}e.target.value="";});
+ try{const saved=JSON.parse(localStorage.getItem(storyKey)||"null");if(saved?.fields)write(saved.fields);if(saved?.blueprint){output.textContent=saved.blueprint;byId("story-output-title").textContent=(saved.fields?.["story-title"]||"Saved story")+" — saved blueprint";}}catch{}
+})();
