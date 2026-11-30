@@ -17,7 +17,29 @@ const button = $("generate");
 const notice = $("notice");
 const result = $("result");
 const aspectEl = $("aspect");
+const creatorFields=["video-title","video-purpose","prompt","aspect","quality","style"];
+const creatorDraftKey="mishgene-video-brief-v1";
+function saveCreatorDraft(){
+ const draft={};creatorFields.forEach(id=>{const field=$(id);if(field)draft[id]=field.value;});
+ try{localStorage.setItem(creatorDraftKey,JSON.stringify(draft));$("draft-status").textContent="Brief saved on this device.";}catch{$("draft-status").textContent="Browser storage is unavailable; keep a copy of your brief.";}
+}
+try{const draft=JSON.parse(localStorage.getItem(creatorDraftKey)||"null");if(draft&&typeof draft==="object")creatorFields.forEach(id=>{if(typeof draft[id]==="string"&&$(id))$(id).value=draft[id];});}catch{}
+creatorFields.forEach(id=>{const field=$(id);if(field){field.addEventListener("input",saveCreatorDraft);field.addEventListener("change",saveCreatorDraft);}});
 promptEl.addEventListener("input", () => $("char-count").textContent = promptEl.value.length + " / 1200");
+$("char-count").textContent=promptEl.value.length+" / 1200";
+$("load-project-brief")?.addEventListener("click",()=>{
+ try{
+  const project=JSON.parse(localStorage.getItem("mishgene-project-brain-v1")||"null");
+  if(!project||!Object.values(project).some(value=>typeof value==="string"&&value.trim()))throw new Error("No saved Project Brain details found on this device yet. Add your project details in Project Brain and save them first.");
+  $("video-title").value=project["project-name"]||$("video-title").value;
+  const purposeMap={movie:"Film scene",comedy:"Comedy sketch",social:"Social media video",documentary:"Documentary scene",animation:"Animated fantasy scene",commercial:"Product or brand advert"};
+  if(purposeMap[project["project-genre"]])$("video-purpose").value=purposeMap[project["project-genre"]];
+  const details=[project["project-story"],project["project-characters"]&&"Characters: "+project["project-characters"],project["project-rules"]&&"Continuity: "+project["project-rules"]].filter(Boolean).join("\n");
+  promptEl.value=[promptEl.value.trim(),details].filter(Boolean).join("\n\n").slice(0,1200);
+  promptEl.dispatchEvent(new Event("input"));creatorFields.forEach(id=>$(id)?.dispatchEvent(new Event("change")));
+  $("draft-status").textContent="Project Brain details loaded. Review and refine the scene description before generating.";
+ }catch(error){$("draft-status").textContent=error.message;}
+});
 
 const examples = {
  city:"A cinematic drone shot over Kampala at blue hour, glowing city lights, elegant modern architecture, flowing traffic trails, dramatic clouds, smooth aerial camera movement, rich atmospheric color and realistic detail.",
@@ -34,8 +56,18 @@ function updateFormat(){
 }
 aspectEl.addEventListener("change",updateFormat); updateFormat();
 async function checkHealth(){
- try{const response=await fetch("/api/health"),data=await response.json();$("mode-label").textContent=data.mode==="free-zerogpu-ready"?"Free GPU connected":"Free GPU setup needed";}
- catch{$("mode-label").textContent="Studio ready";}
+ const panel=$("service-status");
+ try{
+  const response=await fetch("/api/health",{cache:"no-store"}),data=await response.json();
+  const ready=response.ok&&data.videoReady===true;
+  $("mode-label").textContent=ready?"Free GPU connected":"Video engine setup needed";
+  if(ready){panel.className="service-status is-ready";panel.innerHTML="<strong>Video engine connected</strong><p>Your free Hugging Face GPU service is configured. Enter your scene details and create a video. Shared queue and daily limits still apply.</p>";}
+  else{
+   const missing=Array.isArray(data.missing)?data.missing:[];
+   panel.className="service-status is-setup";
+   panel.innerHTML="<strong>Your creator form is ready. The video engine needs one-time setup.</strong><p>"+(missing.includes("HF_SPACE_URL")?"Add your Hugging Face Space URL as the Cloudflare Worker secret <code>HF_SPACE_URL</code>. ":"")+(missing.includes("HF_TOKEN")?"Add your Hugging Face access token as the Worker secret <code>HF_TOKEN</code>. ":"")+"Then redeploy the Worker. These are server-side secrets; never paste your token into this page or a public repository.</p><p><a href='https://huggingface.co/new-space' target='_blank' rel='noopener noreferrer'>Create a Hugging Face Space</a> · <a href='https://dash.cloudflare.com/' target='_blank' rel='noopener noreferrer'>Open Cloudflare Dashboard</a></p>";
+  }
+ }catch{$("mode-label").textContent="Connection check unavailable";panel.className="service-status is-setup";panel.innerHTML="<strong>Could not check the video engine.</strong><p>Check your internet connection and reload this page. Your creator brief remains saved in this browser.</p>";}
 }
 function escapeHtml(value){return String(value).replace(/[&<>"\x27]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\x27":"&#39;"}[c]));}
 function safeUrl(value){try{const url=new URL(value);return url.protocol==="https:"?url.href:"";}catch{return "";}}
@@ -61,7 +93,10 @@ button.addEventListener("click",async()=>{
  button.disabled=true;button.innerHTML='<span class="spinner"></span> Preparing your creation…';
  notice.textContent="Connecting to the free shared GPU…";notice.className="notice show";
  try{
-  const settings={prompt,aspect:aspectEl.value,duration:30,quality:$("quality").value,style:$("style").value};
+  const title=$("video-title").value.trim(),purpose=$("video-purpose").value;
+  const composedPrompt=[title?"Project: "+title:"",purpose?"Format: "+purpose:"","Scene: "+prompt].filter(Boolean).join("\n");
+  if(composedPrompt.length>1200)throw new Error("Your project title and format make the full brief exceed 1,200 characters. Shorten the scene description or project title.");
+  const settings={prompt:composedPrompt,aspect:aspectEl.value,duration:30,quality:$("quality").value,style:$("style").value};
   const response=await fetch("/api/generate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(settings)});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"The free video service is unavailable.");
   const job=data.job||{};if(!job.id)throw new Error("The free provider did not return a job ID.");
