@@ -44,10 +44,12 @@ def generate_video(prompt: str, aspect: str, duration: int, quality: str, style:
     fd, output_path = tempfile.mkstemp(suffix=".mp4")
     os.close(fd)
     export_to_video(frames, output_path, fps=8)
-    extended_path = output_path.replace(".mp4", "-30s.mp4")\n    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    extended_path = output_path.replace(".mp4", "-30s.mp4")
+    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     command = [ffmpeg, "-y", "-stream_loop", "-1", "-i", output_path, "-t", "30", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", extended_path]
     completed = subprocess.run(command, capture_output=True, text=True, timeout=120)
-    if completed.returncode != 0 or not os.path.exists(extended_path):\n        raise gr.Error("The AI scene was created, but the 30-second video extension failed. Please retry.")
+    if completed.returncode != 0 or not os.path.exists(extended_path):
+        raise gr.Error("The AI scene was created, but the 30-second video extension failed. Please retry.")
     return extended_path
 
 
