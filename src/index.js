@@ -5,7 +5,7 @@ function hfReady(env){return Boolean(spaceBase(env));}
 function agnesReady(env){return Boolean(cleanText(env.AGNES_API_KEY,500));}
 function authHeaders(env){return{authorization:"Bearer "+env.HF_TOKEN,"content-type":"application/json"};}
 function agnesHeaders(env){return{authorization:"Bearer "+env.AGNES_API_KEY,"content-type":"application/json"};}
-function videoAspect(value){return value==="9:16"?"3:4":value==="1:1"?"1:1":value==="4:5"?"3:4":"16:9";}
+function videoAspect(value){return value==="9:16"?"9:16":value==="1:1"?"1:1":value==="4:5"?"3:4":"16:9";}
 async function startHuggingFace(prompt,aspect,quality,style,env){
  const base=spaceBase(env);if(!base)throw new Error("Hugging Face fallback is not configured yet. Add HF_SPACE_URL and HF_TOKEN in Cloudflare Worker secrets.");
  const upstream=await fetch(base+"/gradio_api/call/generate",{method:"POST",headers:authHeaders(env),body:JSON.stringify({data:[prompt,aspect,30,quality,style],session_hash:crypto.randomUUID()})});
