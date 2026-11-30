@@ -648,3 +648,19 @@ body.mg-reduce-motion *,body.mg-reduce-motion *:before,body.mg-reduce-motion *:a
 .neural-node .mg-icon{width:18px;height:18px}
 .universe-card[data-universe]:hover .universe-icon{color:#e1d8ff;border-color:#9c83e7;box-shadow:0 0 24px #9b7aff25}
 @media(prefers-reduced-motion:reduce){.mg-icon{transition:none}}
+
+/* Ready-to-use creator workflow and connection diagnostics. */
+.creator-details{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 14px}
+.creator-details input,.creator-details select{width:100%;min-height:46px;padding:12px 13px;border:1px solid var(--line,rgba(150,165,205,.2));border-radius:12px;background:rgba(9,13,27,.72);color:inherit;font:inherit}
+.optional-label{margin-left:6px;font-size:9px;letter-spacing:.08em;color:#8f9ab5}
+.saved-project-action{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.saved-project-action button{padding:9px 12px;border:1px solid rgba(135,117,255,.35);border-radius:10px;background:rgba(117,96,255,.1);color:inherit;font:inherit;font-size:12px;cursor:pointer}
+#draft-status{font-size:11px;color:#9ba7c2}
+.service-status{margin-top:14px;padding:14px 15px;border:1px solid rgba(147,158,190,.2);border-radius:13px;background:rgba(15,20,38,.72);font-size:12px;line-height:1.6}
+.service-status strong{display:block;margin-bottom:4px;color:#e7eaff}
+.service-status p{margin:5px 0 0;color:#aab4cb}
+.service-status a{color:#b8aaff;text-decoration:underline;text-underline-offset:3px}
+.service-status code{color:#d5ccff}
+.service-status.is-ready{border-color:rgba(65,210,164,.4)}
+.service-status.is-setup{border-color:rgba(242,180,91,.35)}
+@media(max-width:650px){.creator-details{grid-template-columns:1fr}.saved-project-action{align-items:flex-start;flex-direction:column}}
