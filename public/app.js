@@ -58,3 +58,30 @@ button.addEventListener("click",async()=>{
  finally{button.disabled=false;button.innerHTML='<span>✦</span> Create my video <span class="arrow">→</span>';}
 });
 checkHealth();
+/* Lightweight motion enhancements; respects reduced-motion and touch devices. */
+(() => {
+ const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(reduced)return;
+ const reveal=document.querySelectorAll(".hero-copy,.workspace,.formats,.how,footer");
+ if("IntersectionObserver" in window){
+  document.body.classList.add("motion-ready");
+  const observer=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target);}});
+  },{threshold:.08});
+  reveal.forEach((node,index)=>{node.style.transitionDelay=(Math.min(index,3)*90)+"ms";observer.observe(node);});
+ }else{reveal.forEach(node=>node.classList.add("is-visible"));}
+ const art=document.querySelector(".hero-art");
+ if(art&&window.matchMedia("(pointer: fine)").matches){
+  let frame=0;
+  document.addEventListener("pointermove",event=>{
+   if(frame)return;
+   frame=requestAnimationFrame(()=>{
+    const x=(event.clientX/window.innerWidth-.5)*7;
+    const y=(event.clientY/window.innerHeight-.5)*-7;
+    art.style.setProperty("--pointer-x",x+"deg");
+    art.style.setProperty("--pointer-y",y+"deg");
+    frame=0;
+   });
+  },{passive:true});
+ }
+})();
