@@ -112,3 +112,33 @@ footer{position:relative}footer:before{content:"";position:absolute;top:-1px;lef
 @keyframes tip-sweep{0%,65%{left:-35%}100%{left:125%}}
 .profile .avatar{box-shadow:0 0 18px #a58aff33;border:1px solid #b29cff44}
 @media(prefers-reduced-motion:reduce){.sidebar:after,.topbar:after,.hero h1 em,.preview-tip:after{animation:none}}
+
+/* Creative universe and persistent project brain */
+.creative-universe,.project-brain{padding:62px 0 20px;position:relative}
+.creative-universe h2,.project-brain h2{font:600 28px "Space Grotesk";margin:13px 0 10px}
+.creative-universe h2 em,.project-brain h2 em{font-style:normal;color:#a990ff}
+.universe-intro{max-width:720px;color:#9ca5ba;font-size:12px;line-height:1.8;margin:0 0 22px}
+.universe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.universe-card{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:185px;padding:17px;border:1px solid #30334b;border-radius:12px;background:linear-gradient(145deg,#171b2c,#101421);position:relative;overflow:hidden;transition:transform .25s,border-color .25s}
+.universe-card:hover{transform:translateY(-4px);border-color:#9b82e8}
+.universe-icon{font-size:25px}.universe-card b,.universe-card small{display:block}.universe-card b{font:600 13px "Space Grotesk"}.universe-card small{color:#9099b0;font-size:10px;line-height:1.6;margin-top:6px}
+.universe-card button,.brain-actions button{margin-top:auto;border:1px solid #65558e;background:#a184ff18;color:#d7cbff;border-radius:7px;padding:9px 12px;font:600 10px "DM Sans";cursor:pointer}
+.universe-card button:hover,.brain-actions button:hover{background:#9b7aff35;border-color:#ad96ff}
+.agent-strip{margin-top:17px;padding:14px 16px;border:1px solid #51447577;border-radius:10px;background:linear-gradient(90deg,#9b7aff13,#5ddfff08);display:flex;align-items:center;justify-content:space-between;gap:15px}
+.agent-strip div{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.agent-strip b{font-size:10px;letter-spacing:1px;color:#d8ccff}.agent-strip small{font-size:9px;color:#8e98af}.agent-strip>span{font-size:9px;letter-spacing:1px;color:#9d91c9}
+.agent-pulse{width:7px;height:7px;border-radius:50%;background:#a78bfa;box-shadow:0 0 12px #a78bfa;animation:live-blink 2s infinite}
+.brain-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
+.brain-form,.brain-side{padding:20px;border:1px solid #30334b;border-radius:12px;background:linear-gradient(145deg,#151a2a,#101421)}
+.brain-form input,.brain-form select{height:42px;padding:0 11px;margin-bottom:15px}
+.brain-form textarea{height:95px;min-height:80px;margin-bottom:15px}
+.brain-form .field-label{margin-top:2px}
+.brain-actions{display:flex;gap:9px;flex-wrap:wrap}
+.brain-actions button{margin:0;padding:11px 14px;background:linear-gradient(100deg,#9775fa55,#7155d655)}
+.brain-actions .secondary-action{background:#ffffff08;border-color:#3a4054;color:#aab1c4}
+.brain-status{margin:12px 0 0;color:#8993aa;font-size:10px;line-height:1.6}.brain-status.saved{color:#8ce0bd}
+.brain-node{display:grid;grid-template-columns:32px 1fr;column-gap:10px;padding:12px 0;border-bottom:1px solid #292e42}
+.brain-node:last-of-type{border:0}.brain-node>span{grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#9d7aff20;color:#bba7ff;font-size:10px}
+.brain-node b{font:600 11px "Space Grotesk"}.brain-node small{font-size:9px;color:#929bb0;margin-top:4px}
+.brain-disclaimer{padding:11px;border:1px solid #4a4260;border-radius:8px;background:#9d7aff0b;color:#9da5ba;font-size:9px;line-height:1.6;margin-top:14px}
+@media(max-width:900px){.universe-grid{grid-template-columns:1fr 1fr}.brain-layout{grid-template-columns:1fr}}
+@media(max-width:650px){.creative-universe,.project-brain{padding:45px 0 12px}.creative-universe h2,.project-brain h2{font-size:24px}.universe-grid{grid-template-columns:1fr 1fr;gap:9px}.universe-card{min-height:190px;padding:12px}.universe-card b{font-size:11px}.universe-card small{font-size:9px}.agent-strip{align-items:flex-start;flex-direction:column}.agent-strip>span{line-height:1.7}.brain-form,.brain-side{padding:14px}}

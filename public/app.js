@@ -85,3 +85,26 @@ checkHealth();
   },{passive:true});
  }
 })();
+
+/* Project Brain: local-first story bible. No server or paid service required. */
+(() => {
+ const fields=["project-name","project-genre","project-story","project-characters","project-rules"];
+ const key="mishgene-project-brain-v1";
+ const status=$("brain-status");
+ const save=()=>{const data={};fields.forEach(id=>data[id]=$(id).value);try{localStorage.setItem(key,JSON.stringify(data));status.textContent="Saved on this device. Your project notes will be available in this browser.";status.classList.add("saved");}catch{status.textContent="This browser could not save the project. Check device storage settings.";status.classList.remove("saved");}};
+ try{const saved=JSON.parse(localStorage.getItem(key)||"null");if(saved)fields.forEach(id=>{if(typeof saved[id]==="string")$(id).value=saved[id];});}catch{}
+ $("save-brain")?.addEventListener("click",save);
+ $("clear-brain")?.addEventListener("click",()=>{fields.forEach(id=>$(id).value="");status.textContent="Fields cleared. Previously saved memory remains until you save the empty form.";status.classList.remove("saved");});
+ document.querySelectorAll("[data-universe]").forEach(button=>button.addEventListener("click",()=>{
+  const kind=button.dataset.universe;
+  const settings={
+   movie:["movie","A cinematic movie scene with a clear dramatic objective, expressive characters, intentional camera movement, motivated lighting and a strong visual mood."],
+   comedy:["comedy","A funny short comedy scene with a clear setup, relatable characters, escalating misunderstanding, expressive reactions and a memorable punchline."],
+   social:["social","A fast-paced vertical social video with a strong opening hook, one clear idea, engaging visuals, concise narration and a satisfying ending."],
+   documentary:["documentary","A thoughtful documentary scene grounded in real places and people, naturalistic visuals, respectful storytelling and clear factual context."],
+   animation:["animation","A richly designed animated fantasy scene with expressive characters, a coherent visual world, clear action and cinematic movement."],
+   commercial:["commercial","A polished brand or product film with a clear value proposition, premium lighting, deliberate camera movement and a memorable final frame."]
+  }[kind];
+  if(settings){$("project-genre").value=settings[0];promptEl.value=settings[1];promptEl.dispatchEvent(new Event("input"));$("prompt").scrollIntoView({behavior:"smooth",block:"center"});$("prompt").focus();}
+ }));
+})();
