@@ -60,10 +60,10 @@ async function checkHealth(){
  try{
   const response=await fetch("/api/health",{cache:"no-store"}),data=await response.json();
   const ready=response.ok&&data.videoReady===true;
-  $("mode-label").textContent=ready?(data.primaryReady?"Agnes AI · Free":"Hugging Face fallback"):"Video engine setup needed";
+  $("mode-label").textContent=ready?(data.primaryReady?"Agnes AI configured · Free":"Hugging Face fallback"):"Video engine setup needed";
   if(ready){
    panel.className="service-status is-ready";
-   panel.innerHTML="<strong>"+(data.primaryReady?"Agnes AI is connected as the primary video engine.":"Hugging Face is ready as the free video engine.")+"</strong><p>"+(data.primaryReady?"MishGene will try the free Agnes Video 2.5 Flash model first. If it rejects a request, Hugging Face will be used when its fallback secrets are configured. Agnes currently returns short 5-second, 720P clips.":"Agnes is not connected. Hugging Face is configured and ready as the fallback.")+"</p>"+(data.fallbackReady?"<p>Hugging Face fallback is configured.</p>":"<p>Hugging Face fallback is not configured yet. Add its secrets if you want automatic recovery when Agnes is unavailable.</p>");
+   panel.innerHTML="<strong>"+(data.primaryReady?"Agnes AI is configured as the primary video engine.":"Hugging Face is ready as the free video engine.")+"</strong><p>"+(data.primaryReady?"MishGene will try the free Agnes Video 2.5 Flash model first. If it rejects a request, Hugging Face will be used when its fallback secrets are configured. Agnes currently returns short 5-second, 720P clips.":"Agnes is not configured. Hugging Face is configured and ready as the fallback.")+"</p>"+(data.fallbackReady?"<p>Hugging Face fallback is configured.</p>":"<p>Hugging Face fallback is not configured yet. Add its secrets if you want automatic recovery when Agnes is unavailable.</p>");
   }else{
    panel.className="service-status is-setup";
    panel.innerHTML="<strong>Your creator form is ready. Connect the free video engine.</strong><p>Add <code>AGNES_API_KEY</code> as a Cloudflare Worker secret. For the Hugging Face fallback, also add <code>HF_SPACE_URL</code> and <code>HF_TOKEN</code>. Secrets stay server-side; never paste API keys into this page or GitHub.</p><p><a href='https://platform.agnes-ai.com/' target='_blank' rel='noopener noreferrer'>Open Agnes AI platform</a> · <a href='https://dash.cloudflare.com/' target='_blank' rel='noopener noreferrer'>Open Cloudflare Dashboard</a></p>";
@@ -79,7 +79,7 @@ function showVideo(url){
 }
 async function pollJob(id,settings,allowFallback=true){
  for(let i=0;i<60;i++){
-  await new Promise(resolve=>setTimeout(resolve,5000));
+  await new Promise(resolve=>setTimeout(resolve,15000));
   const response=await fetch("/api/status/"+encodeURIComponent(id)),data=await response.json();
   if(!response.ok)throw new Error(data.error||"Could not check the video status.");
   if(data.status==="succeeded"){showVideo(data.output);notice.textContent="Your video is ready. Enjoy creating!";return;}
