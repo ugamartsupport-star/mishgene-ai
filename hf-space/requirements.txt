@@ -1,0 +1,8 @@
+gradio>=5.0,<6
+spaces>=0.35.0
+diffusers>=0.33.1,<0.36
+transformers>=4.49.0,<5
+accelerate>=1.2.1
+imageio[ffmpeg]
+sentencepiece
+protobuf
