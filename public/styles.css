@@ -617,3 +617,10 @@ body.mg-dim-ambience .ambient,body.mg-dim-ambience .fx-grid,body.mg-dim-ambience
 @media(max-width:650px){.mg-vision-dock{right:12px;bottom:12px}.mg-vision-toggle{min-height:42px}.mg-vision-art{opacity:.22}.mg-vision-art:before{width:65vw;right:-30vw;top:24vh}}
 @media(prefers-reduced-motion:reduce){.mg-vision-art:before,.mg-vision-art:after{animation:none}.mg-vision-toggle{transition:none}}
 body.mg-reduce-motion *,body.mg-reduce-motion *:before,body.mg-reduce-motion *:after{scroll-behavior:auto!important;animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+
+
+/* Make every overview studio tile an obvious, keyboard-accessible launch surface. */
+.universe-card[data-universe]{cursor:pointer}
+.universe-card[data-universe]:focus-visible{outline:3px solid #8de8ff;outline-offset:3px;border-color:#a990ff;box-shadow:0 0 0 4px #8de8ff22,0 12px 34px #0005}
+.universe-card[data-universe]:active{transform:translateY(-1px) scale(.995)}
+@media(prefers-reduced-motion:reduce){.universe-card[data-universe]{transition:none}}
