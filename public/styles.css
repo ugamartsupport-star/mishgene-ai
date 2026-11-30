@@ -470,3 +470,5 @@ body.neural-motion-paused .neural-interface *,body.neural-motion-paused .neural-
 @media(max-width:980px){.ug-workspace{grid-template-columns:minmax(0,1fr) 220px}.ug-inspector{padding:14px}}
 @media(max-width:700px){.universe-graph{padding:48px 0 38px}.ug-heading{display:block}.ug-local-tag{display:inline-block;margin-top:15px}.ug-toolbar{flex-wrap:wrap}.ug-search-wrap{flex-basis:100%}.ug-filter-wrap{flex:1}.ug-filter-wrap select{width:100%}.ug-toolbar #ug-refresh{height:40px}.ug-workspace{grid-template-columns:1fr}.ug-graph-stage{min-height:290px}#ug-graph-svg{min-height:290px}.ug-inspector{min-height:0}.ug-inspector-icon{margin:15px 0 10px}.ug-inspector-note{margin-top:18px!important}.ug-footer{display:block;line-height:1.7}.ug-graph-top small{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.ug-node circle{transition:none}}
+
+.ug-detail-text{white-space:pre-wrap;color:#aab3c7;font-size:10px;line-height:1.65;margin:12px 0 0;overflow-wrap:anywhere}.ug-link-chip{font-family:"DM Sans",sans-serif;}
