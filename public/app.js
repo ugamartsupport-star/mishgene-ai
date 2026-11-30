@@ -105,9 +105,11 @@ checkHealth();
    animation:["animation","A richly designed animated fantasy scene with expressive characters, a coherent visual world, clear action and cinematic movement."],
    commercial:["commercial","A polished brand or product film with a clear value proposition, premium lighting, deliberate camera movement and a memorable final frame."]
   }[kind];
-  if(settings){$("project-genre").value=settings[0];promptEl.value=settings[1];promptEl.dispatchEvent(new Event("input"));$("prompt").scrollIntoView({behavior:"smooth",block:"center"});$("prompt").focus();}
- }));
-})();
+  if(settings){
+   $("project-genre").value=settings[0];promptEl.value=settings[1];promptEl.dispatchEvent(new Event("input"));
+   window.location.hash="#studio-"+kind;
+  }
+ }));;
 
 /* Reveal all creative-universe and project-brain sections with accessible motion. */
 (() => {
