@@ -69,7 +69,7 @@ async function api(request,env){
     if(data.status==="completed"){const output=data.video_url||data.url;if(typeof output==="string"&&output.startsWith("https://"))return json({status:"succeeded",output,provider:"Agnes AI"});return json({status:"failed",error:"Agnes completed the render but returned no secure video URL."});}
     if(data.status==="failed")return json({status:"failed",error:cleanText(data.error||data.message,350)||"Agnes could not complete this video."});
     return json({status:"processing",progress:Number.isFinite(data.progress)?data.progress:null});
-   }catch{return json({error:"Could not reach Agnes to check the video status."},502);}
+   }catch{return json({status:"failed",error:"Could not reach Agnes to check the video status."});}
   }
   const hfId=id.startsWith("hf_")?id.slice(3):id;
   const base=spaceBase(env);if(!base)return json({error:"Hugging Face fallback is not configured."},503);
