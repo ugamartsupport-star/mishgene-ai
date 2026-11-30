@@ -334,3 +334,66 @@ checkHealth();
  $("sb-export").addEventListener("click",()=>{const data={title:$("sb-title").textContent,style:get("sb-style"),pacing:get("sb-pacing"),notes:get("sb-notes"),text:get("sb-output"),exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="mishgene-storyboard.json";a.click();URL.revokeObjectURL(url);$("sb-status").textContent="Storyboard JSON export prepared."});
  const old=saved();if(old){$("sb-output").value=old.text||"";$("sb-title").textContent=old.title||"Saved shot plan";if(old.style)$("sb-style").value=old.style;if(old.pacing)$("sb-pacing").value=old.pacing;if(old.notes)$("sb-notes").value=old.notes;}
 })();
+
+
+/* Sound & Edit Studio: local-first post-production planning from screenplay and shot list. */
+(() => {
+ const $=id=>document.getElementById(id);
+ if(!$("se-generate"))return;
+ const key="mishgene-sound-edit-v1";
+ const get=id=>($(id)?.value||"").trim();
+ const read=(k)=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch{return []}};
+ const saved=(k)=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}};
+ const screenplay=()=>saved("mishgene-screenplay-v1");
+ const shotplan=()=>saved("mishgene-storyboard-v1");
+ const esc=s=>(s||"").replace(/\s+/g," ").trim();
+ function build(){
+  const script=screenplay(),source=(script?.text||"").trim();
+  if(!source){$("se-status").textContent="Draft and save a screenplay in Screenplay Workshop first.";return;}
+  const lines=source.split(/\r?\n/),scenes=[];
+  for(let i=0;i<lines.length;i++){
+   const slug=lines[i].trim();
+   if(/^(INT\.|EXT\.|INT\/EXT\.|I\/E\.)/i.test(slug)){
+    let action="";
+    for(let j=i+1;j<Math.min(i+6,lines.length);j++){
+     const t=lines[j].trim();
+     if(!t)continue;
+     if(/^(ACTION:|VISUAL:)/i.test(t)){action=t.replace(/^(ACTION:|VISUAL:)\s*/i,"");break;}
+     if(/^(INT\.|EXT\.|INT\/EXT\.|I\/E\.)/i.test(t))break;
+     if(!/^(ACT |SCENE TURN:|DIALOGUE PASS:|[A-Z][A-Z0-9 .'-]{1,35}$)/.test(t)){action=t;break;}
+    }
+    scenes.push({slug,action:esc(action)});
+   }
+  }
+  if(!scenes.length){$("se-status").textContent="No INT. or EXT. screenplay scene headings found. Save a screenplay with scene headings first.";return;}
+  const format=get("se-format"),music=get("se-music"),notes=get("se-notes"),shots=shotplan();
+  const cast=read("mishgene-characters-v1"),canon=read("mishgene-continuity-v1");
+  const cueLibrary=[
+   ["LOCATION BED","Record 60–90 seconds of clean room tone or exterior ambience; capture a separate wild track.","Continuous under dialogue; edit clean handles at scene transitions."],
+   ["ACTION FOLEY","Record each motivated movement, footsteps, fabric, handled objects and prop interactions as separate takes.","Sync to visible action; maintain consistent perspective and distance."],
+   ["DIALOGUE","Capture clean takes, room tone, wild lines and alternate performances; note pronunciation and language choices.","Prioritise intelligibility; preserve pauses and performance rhythm."],
+   ["TRANSITION / BRIDGE","Capture a pre-lap or tail from the next/previous location where useful.","Use J-cuts and L-cuts to connect scenes without confusing geography."],
+   ["EMOTIONAL DETAIL","Identify one meaningful sonic detail or intentional moment of silence for the scene's emotional turn.","Avoid over-scoring; let key reactions and silence carry weight."]
+  ];
+  const out=["MISHGENE AI — SOUND & EDIT PRODUCTION PLAN",script.title||"Untitled project","Format: "+format,"Music direction: "+music,"Scenes: "+scenes.length,"","PROJECT CONTEXT","Saved character profiles: "+cast.length,"Saved continuity facts: "+canon.length,"","EDITOR / SOUND SUPERVISOR NOTES",notes||"No additional notes supplied.","","SCENE-BY-SCENE CUE SHEET"];
+  const perScene= format==="Social short"||format==="Commercial / music video"?20:format==="Short film"?45:75;
+  scenes.forEach((scene,i)=>{
+   const start=i*perScene,end=start+perScene;
+   out.push("","==================================================","SCENE "+String(i+1).padStart(2,"0")+" — "+scene.slug,"EDITORIAL BEAT: "+(scene.action||"Refer to screenplay action and performance."),"ROUGH ASSEMBLY SLOT: "+time(start)+" – "+time(end)+" (planning estimate only)");
+   cueLibrary.forEach(c=>out.push("",c[0],"Record / design: "+c[1],"Edit / mix note: "+c[2]));
+   out.push("","MUSIC CUE","Direction: "+music,"Entry / exit: Motivate music from the scene's emotional turn; test a clean version without score.","Mix note: Keep dialogue intelligible; avoid masking key effects and cultural/location sound detail.","","SUBTITLE & ACCESSIBILITY","□ Transcribe the approved dialogue verbatim; confirm names, local terms and spelling with the production team.","□ Time subtitles to speech, keep readable line lengths and check safe areas for the chosen platform.","□ Identify speakers and meaningful non-speech sounds where appropriate.","□ Review captions for accuracy, punctuation and synchronisation.","","CONTINUITY & EDIT","□ Match eyelines, screen direction, action and prop positions across cuts.","□ Check wardrobe, injuries, timeline and location ambience against the project canon.","□ Keep room tone under dialogue edits; avoid abrupt noise-floor changes.","□ Review pacing, scene entrances/exits and emotional transitions.");
+  });
+  out.push("","ASSEMBLY & DELIVERY CHECKLIST","□ Organise footage, audio, music and graphics by scene / take; keep original media untouched.","□ Sync production sound; label selects, wild tracks and room tone.","□ Build a dialogue-first assembly, then add effects, ambience, score and transitions.","□ Review picture lock, audio mix, colour consistency and subtitle timing.","□ Export a review copy and check it on a phone with headphones and device speakers.","□ Confirm aspect ratio, frame rate, resolution, loudness and file format against the actual delivery platform requirements.","□ Verify licences and permissions for every music, sound and stock asset.","","ESTIMATED EDITING MAP","Scene slots are planning placeholders, not measured screenplay durations or an automatically calculated runtime.");
+  const text=out.join("\n");
+  $("se-output").value=text;
+  $("se-title").textContent=(script.title||"Project")+" — sound & edit plan";
+  $("se-status").textContent="Plan prepared for "+scenes.length+" scene(s). "+(shots?.text?"A saved storyboard is available as a companion reference.":"No saved storyboard found yet.")+" Review the estimates and edit notes.";
+  try{localStorage.setItem(key,JSON.stringify({title:$("se-title").textContent,format,music,notes,text,updatedAt:new Date().toISOString()}));}catch{}
+ }
+ function time(sec){const m=Math.floor(sec/60),s=sec%60;return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
+ $("se-generate").addEventListener("click",build);
+ $("se-save").addEventListener("click",()=>{try{localStorage.setItem(key,JSON.stringify({title:$("se-title").textContent,format:get("se-format"),music:get("se-music"),notes:get("se-notes"),text:get("se-output"),updatedAt:new Date().toISOString()}));$("se-status").textContent="Post-production plan saved in this browser.";}catch{$("se-status").textContent="Browser storage unavailable. Copy or export the plan to keep it."; }});
+ $("se-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(get("se-output"));$("se-status").textContent="Post-production plan copied.";}catch{$("se-status").textContent="Clipboard unavailable. Select the plan text and copy it manually."; }});
+ $("se-export").addEventListener("click",()=>{const data={title:$("se-title").textContent,format:get("se-format"),music:get("se-music"),notes:get("se-notes"),text:get("se-output"),exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="mishgene-sound-edit-plan.json";a.click();URL.revokeObjectURL(url);$("se-status").textContent="JSON export prepared."});
+ const old=saved(key);if(old){$("se-output").value=old.text||"";$("se-title").textContent=old.title||"Saved post-production plan";if(old.format)$("se-format").value=old.format;if(old.music)$("se-music").value=old.music;if(old.notes)$("se-notes").value=old.notes;}
+})();
