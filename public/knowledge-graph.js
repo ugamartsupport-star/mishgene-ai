@@ -32,7 +32,7 @@
    data.nodes.filter(n=>n.type==="character"&&n.id!==ch.id).forEach(other=>{const text=(ch.raw.links||"").toLowerCase();if(text.includes(other.name.toLowerCase()))addEdge(ch.id,other.id,true);});
   });
   data.nodes.filter(n=>n.type==="asset").forEach(asset=>{
-   data.nodes.filter(n=>n.type==="scene").forEach((scene,i)=>{const refs=(asset.raw.scenes||"").toLowerCase();if(refs&&(refs.includes(scene.name.toLowerCase())||(refs.match(/\\d+/g)||[]).includes(String(i+1))))addEdge(asset.id,scene.id,true);});
+   data.nodes.filter(n=>n.type==="scene").forEach((scene,i)=>{const refs=(asset.raw.scenes||"").toLowerCase();if(refs&&(refs.includes(scene.name.toLowerCase())||(refs.match(/\d+/g)||[]).includes(String(i+1))))addEdge(asset.id,scene.id,true);});
   });
   data.nodes.filter(n=>n.type==="canon").forEach(fact=>{
    data.nodes.filter(n=>n.type==="scene").forEach((scene,i)=>{const where=(fact.raw.where||"").toLowerCase();if(where&&(where.includes(scene.name.toLowerCase())||new RegExp("(?:^|\\\\D)"+(i+1)+"(?:\\\\D|$)").test(where)))addEdge(fact.id,scene.id,true);});
@@ -85,7 +85,8 @@
    const activate=()=>{detail(n);renderSelection();};g.addEventListener("click",activate);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate();}});
    svg.append(g);
   });
-  $("ug-empty").hidden=nodes.length>1;
+  $("ug-empty").hidden=nodes.length>1 && active.length>0;
+  if(active.length===0){$("ug-empty").querySelector("b").textContent="No matching records";$("ug-empty").querySelector("p").textContent="Try another search term or choose a different record category.";}else if(nodes.length===1){$("ug-empty").querySelector("b").textContent="Your universe is waiting to be built.";$("ug-empty").querySelector("p").textContent="Save a story, character, screenplay, continuity fact or production asset. This map will then visualize those actual records.";}
   const count=nodes.length-1,related=edges.filter(e=>e.strong).length;
   $("ug-summary").textContent=count+" saved record"+(count===1?"":"s")+" · "+related+" evidence-based connection"+(related===1?"":"s")+" · "+Math.max(0,nodes.length-1-active.length)+" hidden by current filters";
   const current=nodes.find(n=>n.id===selected)||nodes[0];if(current)detail(current);
