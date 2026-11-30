@@ -25,7 +25,10 @@ function authHeaders(env) {
 
 function extractVideo(value, base) {
   let item = Array.isArray(value) ? value[0] : value;
-  if (item && typeof item === "object") item = item.video || item.url || item.path || item.name;
+  if (item && typeof item === "object") {
+    const nested = item.video;
+    item = item.url || (nested && typeof nested === "object" ? nested.url || nested.path : nested) || item.path || item.name;
+  }
   if (typeof item !== "string" || !item) return null;
   if (/^https:\/\//i.test(item)) return item;
   if (item.startsWith("/")) return base + item;
