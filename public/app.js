@@ -60,12 +60,13 @@ async function checkHealth(){
  try{
   const response=await fetch("/api/health",{cache:"no-store"}),data=await response.json();
   const ready=response.ok&&data.videoReady===true;
-  $("mode-label").textContent=ready?"Free GPU connected":"Video engine setup needed";
-  if(ready){panel.className="service-status is-ready";panel.innerHTML="<strong>Video engine connected</strong><p>Your free Hugging Face GPU service is configured. Enter your scene details and create a video. Shared queue and daily limits still apply.</p>";}
-  else{
-   const missing=Array.isArray(data.missing)?data.missing:[];
+  $("mode-label").textContent=ready?(data.primaryReady?"Agnes AI · Free":"Hugging Face fallback"):"Video engine setup needed";
+  if(ready){
+   panel.className="service-status is-ready";
+   panel.innerHTML="<strong>"+(data.primaryReady?"Agnes AI is connected as the primary video engine.":"Hugging Face is ready as the free video engine.")+"</strong><p>"+(data.primaryReady?"MishGene will try the free Agnes Video 2.5 Flash model first. If it rejects a request, Hugging Face will be used when its fallback secrets are configured. Agnes currently returns short 5-second, 720P clips.":"Agnes is not connected. Hugging Face is configured and ready as the fallback.")+"</p>"+(data.fallbackReady?"<p>Hugging Face fallback is configured.</p>":"<p>Hugging Face fallback is not configured yet. Add its secrets if you want automatic recovery when Agnes is unavailable.</p>");
+  }else{
    panel.className="service-status is-setup";
-   panel.innerHTML="<strong>Your creator form is ready. The video engine needs one-time setup.</strong><p>"+(missing.includes("HF_SPACE_URL")?"Add your Hugging Face Space URL as the Cloudflare Worker secret <code>HF_SPACE_URL</code>. ":"")+(missing.includes("HF_TOKEN")?"Add your Hugging Face access token as the Worker secret <code>HF_TOKEN</code>. ":"")+"Then redeploy the Worker. These are server-side secrets; never paste your token into this page or a public repository.</p><p><a href='https://huggingface.co/new-space' target='_blank' rel='noopener noreferrer'>Create a Hugging Face Space</a> · <a href='https://dash.cloudflare.com/' target='_blank' rel='noopener noreferrer'>Open Cloudflare Dashboard</a></p>";
+   panel.innerHTML="<strong>Your creator form is ready. Connect the free video engine.</strong><p>Add <code>AGNES_API_KEY</code> as a Cloudflare Worker secret. For the Hugging Face fallback, also add <code>HF_SPACE_URL</code> and <code>HF_TOKEN</code>. Secrets stay server-side; never paste API keys into this page or GitHub.</p><p><a href='https://platform.agnes-ai.com/' target='_blank' rel='noopener noreferrer'>Open Agnes AI platform</a> · <a href='https://dash.cloudflare.com/' target='_blank' rel='noopener noreferrer'>Open Cloudflare Dashboard</a></p>";
   }
  }catch{$("mode-label").textContent="Connection check unavailable";panel.className="service-status is-setup";panel.innerHTML="<strong>Could not check the video engine.</strong><p>Check your internet connection and reload this page. Your creator brief remains saved in this browser.</p>";}
 }
@@ -76,32 +77,43 @@ function showVideo(url){
  $("canvas").innerHTML='<video controls playsinline autoplay muted src="'+escapeHtml(safe)+'" style="width:100%;height:100%;object-fit:contain;background:#05060a"></video>';
  result.innerHTML='<strong>Your video is ready!</strong><br><a href="'+escapeHtml(safe)+'" target="_blank" rel="noopener noreferrer" download>Open or save generated video ↗</a>';result.className="result";
 }
-async function pollJob(id){
+async function pollJob(id,settings,allowFallback=true){
  for(let i=0;i<60;i++){
   await new Promise(resolve=>setTimeout(resolve,5000));
   const response=await fetch("/api/status/"+encodeURIComponent(id)),data=await response.json();
   if(!response.ok)throw new Error(data.error||"Could not check the video status.");
   if(data.status==="succeeded"){showVideo(data.output);notice.textContent="Your video is ready. Enjoy creating!";return;}
-  if(data.status==="failed")throw new Error(data.error||"The free GPU could not generate this video.");
-  notice.textContent="Your video is in the shared GPU queue or rendering. Please keep this page open…";
+  if(data.status==="failed"){
+   if(id.startsWith("ag_")&&allowFallback){
+    notice.textContent="Agnes could not finish this render. Switching to Hugging Face fallback…";
+    const fallbackResponse=await fetch("/api/generate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...settings,provider:"huggingface"})});
+    const fallbackData=await fallbackResponse.json();
+    if(!fallbackResponse.ok)throw new Error("Agnes failed: "+(data.error||"render failed")+". Hugging Face fallback: "+(fallbackData.error||"not available"));
+    const fallbackJob=fallbackData.job||{};if(!fallbackJob.id)throw new Error("Hugging Face did not return a fallback job.");
+    result.innerHTML="<strong>Switched to Hugging Face fallback</strong><br>We’ll show the video here when rendering is complete.";result.className="result";
+    return pollJob(fallbackJob.id,settings,false);
+   }
+   throw new Error(data.error||"The free video service could not generate this video.");
+  }
+  notice.textContent="Your video is in the shared free queue or rendering. Please keep this page open…";
  }
- throw new Error("This render is taking longer than expected. Check your connection and try again.");
+ throw new Error("This render is taking longer than expected. The shared free queue may be busy; try again later.");
 }
 button.addEventListener("click",async()=>{
  const prompt=promptEl.value.trim();notice.className="notice";result.className="result hidden";
  if(prompt.length<8){notice.textContent="Please describe your scene in at least 8 characters.";notice.className="notice show";promptEl.focus();return;}
  button.disabled=true;button.innerHTML='<span class="spinner"></span> Preparing your creation…';
- notice.textContent="Connecting to the free shared GPU…";notice.className="notice show";
+ notice.textContent="Connecting to the free Agnes video service…";notice.className="notice show";
  try{
   const title=$("video-title").value.trim(),purpose=$("video-purpose").value;
   const composedPrompt=[title?"Project: "+title:"",purpose?"Format: "+purpose:"","Scene: "+prompt].filter(Boolean).join("\n");
   if(composedPrompt.length>1200)throw new Error("Your project title and format make the full brief exceed 1,200 characters. Shorten the scene description or project title.");
-  const settings={prompt:composedPrompt,aspect:aspectEl.value,duration:30,quality:$("quality").value,style:$("style").value};
+  const settings={prompt:composedPrompt,aspect:aspectEl.value,duration:5,quality:$("quality").value,style:$("style").value};
   const response=await fetch("/api/generate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(settings)});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"The free video service is unavailable.");
   const job=data.job||{};if(!job.id)throw new Error("The free provider did not return a job ID.");
-  result.innerHTML="<strong>Your creation is in the queue</strong><br>We’ll show the video here when rendering is complete.";result.className="result";
-  await pollJob(job.id);
+  result.innerHTML="<strong>"+(job.provider||"Free video service")+" accepted your creation</strong><br>Agnes Flash generates a short 5-second, 720P clip. We’ll show it here when rendering is complete.";result.className="result";
+  await pollJob(job.id,settings,true);
  }catch(error){notice.textContent=error.message||"Could not generate your video.";notice.className="notice show";}
  finally{button.disabled=false;button.innerHTML='<span>✦</span> Create my video <span class="arrow">→</span>';}
 });
