@@ -188,3 +188,12 @@ footer{position:relative}footer:before{content:"";position:absolute;top:-1px;lef
 @media(max-width:900px){.story-layout{grid-template-columns:1fr}}
 @media(max-width:650px){.story-workshop{padding:45px 0 16px}.story-workshop h2{font-size:24px}.story-controls,.story-output{padding:13px}.story-output-head{align-items:flex-start}.story-output pre{max-height:600px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.story-workshop *{scroll-behavior:auto}}
+
+
+/* Character Bible and Continuity Ledger */
+.continuity-lab{margin-top:26px;padding:20px;border:1px solid #30334b;border-radius:13px;background:linear-gradient(145deg,#141a2a,#101421)}
+.continuity-heading h3{font:600 19px "Space Grotesk";margin:8px 0}.continuity-heading p{color:#9ca6ba;font-size:11px;line-height:1.6;margin:0 0 17px}
+.continuity-columns{display:grid;grid-template-columns:1fr 1fr;gap:13px}.continuity-panel{min-width:0;padding:15px;border:1px solid #2c3349;border-radius:10px;background:#101522}
+.continuity-panel h4{font:600 13px "Space Grotesk";margin:0 0 13px}.continuity-panel input,.continuity-panel select{height:39px;padding:0 10px;margin-bottom:11px}.continuity-panel textarea{height:68px;min-height:54px;padding:10px;margin-bottom:11px}
+.memory-list{display:grid;gap:8px;margin-top:13px}.memory-card{padding:11px;border:1px solid #2c344b;border-radius:8px;background:#0c1220}.memory-card-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.memory-card-top strong{font:600 11px "Space Grotesk";color:#f1edff}.memory-tag{font-size:9px;color:#bcaaff;background:#9c80ff18;padding:4px 6px;border-radius:5px}.memory-delete{margin-left:auto;border:1px solid #553d50;background:#4a26331f;color:#e6aebc;border-radius:5px;padding:5px 7px;font-size:9px}.memory-detail{font-size:10px;line-height:1.55;color:#aeb7c9;margin:8px 0 0;overflow-wrap:anywhere}.memory-detail b{color:#ddd5f6}.memory-empty{font-size:10px;color:#8993a9}.memory-secondary{margin-top:12px;padding:9px 12px;border:1px solid #66558c;border-radius:7px;background:#9b7aff18;color:#d9ceff;font-size:10px}
+@media(max-width:760px){.continuity-columns{grid-template-columns:1fr}.continuity-lab{padding:13px}.continuity-panel{padding:12px}}
