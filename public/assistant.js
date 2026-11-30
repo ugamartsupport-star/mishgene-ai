@@ -18,7 +18,7 @@
  function saveReplyToWorkspace(){
   if(!latestAssistantReply){$("copilot-status").textContent="Ask MishGene for a reply first.";return;}
   const target=$("copilot-save-target").value,stamp=new Date().toLocaleString();
-  const note="\\n\\n---\\nCOPILOT DEVELOPMENT NOTE · "+stamp+"\\nReview this suggestion against the project canon before treating it as approved.\\n"+latestAssistantReply;
+  const note="\n\n---\nCOPILOT DEVELOPMENT NOTE · "+stamp+"\nReview this suggestion against the project canon before treating it as approved.\n"+latestAssistantReply;
   const configs={
    story:{key:"mishgene-story-lab-v1",field:"blueprint",title:"Story blueprint"},
    screenplay:{key:"mishgene-screenplay-v1",field:"text",title:"Screenplay notes"},
