@@ -21,7 +21,7 @@ async function api(request,env){
    return json({ok:true,reply:cleanText(answer,9000),model:"@cf/meta/llama-3.2-3b-instruct",provider:"Cloudflare Workers AI"});
   }catch(error){return json({error:"The free AI service is busy or its daily allowance is unavailable. Try again later. No paid fallback is configured."},503);}
  }
- if(request.method==="GET"&&url.pathname==="/api/health"){const ready=Boolean(spaceBase(env));return json({ok:true,app:env.APP_NAME||"MishGene AI",mode:ready?"free-zerogpu-ready":"free-zerogpu-setup-required",provider:"Hugging Face ZeroGPU",billing:"No paid video provider is configured",aiAssistant:Boolean(env.AI)});}
+ if(request.method==="GET"&&url.pathname==="/api/health"){const ready=Boolean(spaceBase(env));const missing=[];if(!cleanText(env.HF_SPACE_URL,300))missing.push("HF_SPACE_URL");if(!env.HF_TOKEN)missing.push("HF_TOKEN");return json({ok:true,app:env.APP_NAME||"MishGene AI",mode:ready?"free-zerogpu-ready":"free-zerogpu-setup-required",videoReady:ready,missing,provider:"Hugging Face ZeroGPU",billing:"No paid video provider is configured",aiAssistant:Boolean(env.AI)});}
  if(request.method==="POST"&&url.pathname==="/api/generate"){
   let body;try{body=await request.json();}catch{return json({error:"Please send valid JSON."},400);}
   const prompt=cleanText(body.prompt),aspect=["16:9","9:16","1:1","4:5"].includes(body.aspect)?body.aspect:"16:9",duration=30,quality=["balanced","detail"].includes(body.quality)?body.quality:"balanced",style=["cinematic","photoreal","animation","commercial","fantasy"].includes(body.style)?body.style:"cinematic";
