@@ -109,7 +109,8 @@ checkHealth();
    $("project-genre").value=settings[0];promptEl.value=settings[1];promptEl.dispatchEvent(new Event("input"));
    window.location.hash="#studio-"+kind;
   }
- }));;
+ }));
+})();
 
 /* Reveal all creative-universe and project-brain sections with accessible motion. */
 (() => {
