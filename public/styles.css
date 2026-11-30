@@ -232,3 +232,18 @@ footer{position:relative}footer:before{content:"";position:absolute;top:-1px;lef
 @media(max-width:900px){.sound-edit-layout{grid-template-columns:1fr}}
 @media(max-width:650px){.sound-edit-lab{padding:42px 0 18px}.sound-edit-lab h2{font-size:24px}.sound-edit-controls,.sound-edit-output{padding:12px}.sound-edit-text{min-height:560px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.sound-edit-lab *{scroll-behavior:auto}}
+
+/* Production Bible & Asset Continuity */
+.production-bible{padding:58px 0 28px;position:relative}.production-bible h2{font:600 28px "Space Grotesk";margin:12px 0}.production-bible h2 em{font-style:normal;color:#a990ff}
+.production-layout{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:14px;align-items:start}
+.production-controls,.production-assets,.production-checklist{min-width:0;padding:17px;border:1px solid #30334b;border-radius:12px;background:linear-gradient(145deg,#151a2a,#101421)}
+.production-controls input,.production-controls select{height:41px;padding:0 11px;margin-bottom:13px}.production-controls textarea{height:105px;min-height:85px;margin-bottom:13px}
+.production-assets-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.production-assets-head h3{font:600 15px "Space Grotesk";margin:7px 0 0}
+.production-filters{max-width:260px;margin-bottom:12px}.production-filters select{height:38px;padding:0 10px}
+.production-checklist{margin-top:15px}.production-checklist .production-assets-head{margin-bottom:6px}.production-scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.production-scene{min-width:0;padding:13px;border:1px solid #2c344b;border-radius:9px;background:#0c1220}
+.production-scene-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.production-scene-head strong{font:600 11px "Space Grotesk";overflow-wrap:anywhere}
+.production-task-list{display:grid;gap:8px}.production-task{display:flex;align-items:flex-start;gap:8px;color:#aeb7c9;font-size:10px;line-height:1.5;cursor:pointer}.production-task input{accent-color:#a78bfa;margin:2px 0 0;flex:0 0 auto}.production-task.is-done span{text-decoration:line-through;color:#737e94}
+@media(max-width:900px){.production-layout{grid-template-columns:1fr}}
+@media(max-width:650px){.production-bible{padding:42px 0 18px}.production-bible h2{font-size:24px}.production-controls,.production-assets,.production-checklist{padding:12px}.production-scenes{grid-template-columns:1fr}.production-assets-head{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.production-bible *{scroll-behavior:auto}}
