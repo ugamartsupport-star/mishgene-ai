@@ -200,3 +200,70 @@ checkHealth();
  $("copy-canon").addEventListener("click",async()=>{const text=["CHARACTER BIBLE",...chars().map(c=>[c.name+" — "+c.role,"Appearance: "+c.look,"Personality: "+c.personality,"Goal/fear/secret: "+c.goal,"Voice: "+c.voice,"Relationships/rules: "+c.links].join("\n")),"","CONTINUITY LEDGER",...facts().map(f=>"["+f.category+(f.where?" · "+f.where:"")+"] "+f.detail)].join("\n\n");try{await navigator.clipboard.writeText(text);$("story-status").textContent="Character bible and continuity ledger copied.";}catch{$("story-status").textContent="Clipboard unavailable. Use Export memory backup to preserve your canon.";}});
  renderChars();renderFacts();
 })();
+
+
+/* Screenplay Workshop: local-first structured scene and dialogue drafting. */
+(() => {
+ const $=id=>document.getElementById(id);
+ if(!$("sw-generate"))return;
+ const key="mishgene-screenplay-v1";
+ const get=(id)=>($(id)?.value||"").trim();
+ const readMemory=(key)=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return []}};
+ const story=()=>{try{return JSON.parse(localStorage.getItem("mishgene-story-lab-v1")||"null")}catch{return null}};
+ const characters=()=>readMemory("mishgene-characters-v1");
+ const facts=()=>readMemory("mishgene-continuity-v1");
+ const clean=(s,fallback)=>s||fallback;
+ const saved=()=>{try{return JSON.parse(localStorage.getItem(key)||"null")}catch{return null}};
+ function draft(){
+  const memory=story(),fields=memory?.fields||{};
+  const premise=(fields["story-premise"]||"").trim();
+  if(premise.length<12){$("sw-status").textContent="Develop and save a story premise in Story Development Lab first, then return here.";return;}
+  const cast=characters();
+  const canon=facts();
+  const title=fields["story-title"]||"Untitled project";
+  const genre=fields["story-genre"]||"Drama";
+  const setting=get("sw-location")||"A location established by the writer";
+  const conflict=get("sw-conflict")||"The central conflict described in the story premise";
+  const count=Number(get("sw-scene-count"))||8;
+  const opening=get("sw-opening");
+  const notes=get("sw-notes");
+  const lead=cast[0]||{name:"PROTAGONIST",role:"Lead character",goal:"pursue the story goal",voice:"distinctive speech style"};
+  const other=cast[1]||{name:"OPPOSING FORCE",role:"Opposition",goal:"protect a competing interest",voice:"distinctive speech style"};
+  const names=cast.length?cast.map(c=>c.name):[lead.name,other.name];
+  const beats=["Opening image: establish the world, mood and a visual question.","Set-up: show what the protagonist wants and what stands in the way.","Inciting incident: a new event makes the conflict impossible to ignore.","First decision: the protagonist commits to a risky course of action.","Complication: an attempt to solve the problem creates a new cost.","Midpoint: reveal information that changes the meaning of the conflict.","Crisis: a relationship, plan or resource breaks under pressure.","Climax: force a decisive action with a visible consequence.","Aftermath: show who has changed and what cannot return to normal.","New direction: plant a consequence or question for the next chapter.","Final test: bring the central relationship or belief into focus.","Closing image: echo the opening with a meaningful change."];
+  const sceneNames=["EXT. "+setting.toUpperCase()+" — DAY","INT. "+setting.toUpperCase()+" — DAY","EXT. "+setting.toUpperCase()+" — LATER","INT. "+setting.toUpperCase()+" — NIGHT"];
+  const lines=[title.toUpperCase(),"A "+genre.toUpperCase()+" SCREENPLAY — WORKING DRAFT","Written for MishGene AI","", "FADE IN:",""];
+  for(let i=0;i<count;i++){
+   const a=names[i%names.length]||lead.name,b=names[(i+1)%names.length]||other.name;
+   const beat=i===0&&opening?opening:beats[Math.min(i,beats.length-1)];
+   const slug=sceneNames[i%sceneNames.length];
+   lines.push(slug,"");
+   lines.push("ACTION: "+(i===0&&opening?opening:beat+" The scene centres on "+a+" as the story conflict develops: "+conflict+"."));
+   if(i===0)lines.push("VISUAL: Begin with a clear establishing image. Let the audience understand the place before cutting closer to the character.");
+   else lines.push("VISUAL: Use a specific action, reaction and change in the environment to communicate the emotional shift. Avoid relying on exposition alone.");
+   lines.push("");
+   lines.push(a.toUpperCase(),"I know what I want. I need to understand what it will cost.");
+   lines.push("");
+   lines.push(b.toUpperCase(),"And what happens if you do nothing?");
+   lines.push("");
+   lines.push(a.toUpperCase(),"Then someone else decides how this ends.");
+   lines.push("");
+   lines.push("DIALOGUE PASS: Rewrite these starter lines in the character's established voice. Give each speaker a different objective; let subtext and action carry part of the conversation.");
+   lines.push("SCENE TURN: "+(i===count-1?"End on a choice, revelation or consequence that changes the story.":"End with new information, a decision or a complication that pushes the next scene forward."));
+   lines.push("");
+  }
+  lines.push("CONTINUITY NOTES FOR THIS DRAFT");
+  cast.forEach(c=>lines.push("• "+c.name+" ("+clean(c.role,"role not specified")+"): "+clean(c.look,"appearance not recorded")+" Voice: "+clean(c.voice,"not recorded")+" Goal: "+clean(c.goal,"not recorded")));
+  canon.forEach(f=>lines.push("• ["+f.category+(f.where?" · "+f.where:"")+"] "+f.detail));
+  if(notes)lines.push("DIRECTOR'S NOTES: "+notes);
+  lines.push("","FADE OUT.","","DRAFTING NOTE: Replace generic action with specific behaviour, locations and consequences. Verify dialogue, language, cultural details and timeline against your project canon.");
+  $("sw-output").value=lines.join("\n");
+  $("sw-title").textContent=title+" — "+count+" scene draft";
+  $("sw-status").textContent="Draft created from your saved story premise"+(cast.length?", "+cast.length+" character profile(s)":"")+(canon.length+" continuity fact(s).")+". Edit the screenplay text before saving.";
+  try{localStorage.setItem(key,JSON.stringify({title,fields:{"sw-scene-count":String(count),"sw-location":setting,"sw-conflict":conflict,"sw-opening":opening,"sw-notes":notes},text:$("sw-output").value,updatedAt:new Date().toISOString()}));}catch{}
+ }
+ $("sw-generate").addEventListener("click",draft);
+ $("sw-save").addEventListener("click",()=>{try{localStorage.setItem(key,JSON.stringify({title:$("sw-title").textContent,fields:{"sw-scene-count":get("sw-scene-count"),"sw-location":get("sw-location"),"sw-conflict":get("sw-conflict"),"sw-opening":get("sw-opening"),"sw-notes":get("sw-notes")},text:$("sw-output").value,updatedAt:new Date().toISOString()}));$("sw-status").textContent="Screenplay saved in this browser.";}catch{$("sw-status").textContent="Could not save in browser storage. Copy your screenplay to keep a backup."; }});
+ $("sw-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("sw-output").value);$("sw-status").textContent="Screenplay copied.";}catch{$("sw-status").textContent="Clipboard unavailable. Select the screenplay text and copy it manually."; }});
+ const old=saved();if(old){$("sw-output").value=old.text||"";$("sw-title").textContent=old.title||"Saved screenplay";Object.entries(old.fields||{}).forEach(([id,v])=>{if($(id))$(id).value=v;});}
+})();
