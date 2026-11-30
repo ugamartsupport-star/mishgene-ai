@@ -7,7 +7,7 @@ from diffusers import CogVideoXPipeline
 from diffusers.utils import export_to_video
 
 MODEL_ID = "THUDM/CogVideoX-2b"
-ASPECTS = {"16:9": (768, 432), "9:16": (432, 768), "1:1": (512, 512), "4:5": (480, 600)}
+ASPECTS = {"16:9": (768, 432), "9:16": (432, 768), "1:1": (512, 512), "4:5": (480, 592)}
 STYLE_GUIDES = {
     "cinematic": "Cinematic realism, intentional composition, graceful camera movement, rich but natural color grading, atmospheric lighting.",
     "photoreal": "Photorealistic visual treatment, lifelike materials, natural light, fine environmental detail, realistic motion and camera optics.",
@@ -18,7 +18,6 @@ STYLE_GUIDES = {
 
 # ZeroGPU requires the pipeline to be initialized at module scope.
 pipe = CogVideoXPipeline.from_pretrained(MODEL_ID, torch_dtype=torch.float16)
-pipe.to("cuda")
 
 
 @spaces.GPU(duration=300)
@@ -34,6 +33,7 @@ def generate_video(prompt: str, aspect: str, duration: int, quality: str, style:
     steps = 20 if quality == "detail" else 16
     style_guide = STYLE_GUIDES.get(style, STYLE_GUIDES["cinematic"])
     final_prompt = f"{prompt}. {style_guide} High visual coherence, clear subject, consistent details, polished composition."
+    pipe.to("cuda")
     generator = torch.Generator(device="cuda").manual_seed(int.from_bytes(os.urandom(4), "big"))
     result = pipe(prompt=final_prompt, height=height, width=width, num_frames=frame_count,
                   num_inference_steps=steps, guidance_scale=6, generator=generator)
