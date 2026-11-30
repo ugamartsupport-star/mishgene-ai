@@ -95,6 +95,7 @@
  if(!run)return;
  const keys={projectBrain:"mishgene-project-brain-v1",storyLab:"mishgene-story-lab-v1",characters:"mishgene-characters-v1",continuity:"mishgene-continuity-v1",screenplay:"mishgene-screenplay-v1",productionBible:"mishgene-production-bible-v1"};
  const queueKey="mishgene-scene-audit-queue-v1";let latest="",latestTitle="";
+ const renderQueue=()=>{const root=$("scene-audit-queue-list");if(!root)return;root.replaceChildren();let items=[];try{const saved=JSON.parse(localStorage.getItem(queueKey)||"[]");if(Array.isArray(saved))items=saved;}catch{}if(!items.length){const empty=document.createElement("p");empty.className="canon-ai-empty";empty.textContent="No saved scene audit reports yet.";root.append(empty);return;}items.slice().reverse().forEach(item=>{const card=document.createElement("article");card.className="scene-audit-queue-item";const head=document.createElement("div"),title=document.createElement("b"),date=document.createElement("small"),body=document.createElement("p");title.textContent=item.title||"Scene audit";date.textContent=item.createdAt?new Date(item.createdAt).toLocaleString():"Saved report";body.textContent=item.text||"";head.append(title,date);card.append(head,body);root.append(card);});};
  const read=key=>{try{return JSON.parse(localStorage.getItem(key)||"null")}catch{return null}};
  const readProject=()=>{const data={};Object.entries(keys).forEach(([name,key])=>{const value=read(key);if(value!==null)data[name]=value;});return data;};
  function splitScenes(text){
@@ -133,8 +134,8 @@
  });
  $("scene-audit-save").addEventListener("click",()=>{
   if(!latest)return;
-  try{const stored=JSON.parse(localStorage.getItem(queueKey)||"[]"),items=Array.isArray(stored)?stored:[];items.push({id:Date.now().toString(36),title:latestTitle,text:latest,createdAt:new Date().toISOString()});localStorage.setItem(queueKey,JSON.stringify(items.slice(-30)));$("scene-audit-status").className="canon-ai-status ok";$("scene-audit-status").textContent="Audit report saved to the separate scene-audit review queue on this device. Approved canon remains unchanged.";}
+  try{const stored=JSON.parse(localStorage.getItem(queueKey)||"[]"),items=Array.isArray(stored)?stored:[];items.push({id:Date.now().toString(36),title:latestTitle,text:latest,createdAt:new Date().toISOString()});localStorage.setItem(queueKey,JSON.stringify(items.slice(-30)));renderQueue();$("scene-audit-status").className="canon-ai-status ok";$("scene-audit-status").textContent="Audit report saved to the separate scene-audit review queue on this device. Approved canon remains unchanged.";}
   catch{$("scene-audit-status").className="canon-ai-status error";$("scene-audit-status").textContent="Could not save the report. Browser storage may be full.";}
  });
- populate();
+ populate();renderQueue();
 })();
