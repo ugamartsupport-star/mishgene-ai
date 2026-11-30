@@ -140,7 +140,10 @@ checkHealth();
  function develop(){
   const premise=value("story-premise"),title=value("story-title")||"Untitled project",format=value("story-format"),genre=value("story-genre")||"Drama";
   if(premise.length<20){status.textContent="Add a little more detail to your premise (at least 20 characters) before developing the plan.";byId("story-premise").focus();return;}
-  const cast=value("story-cast").split(/\n+/).map(x=>clean(x)).filter(Boolean);
+  const savedCharacters=(()=>{try{return JSON.parse(localStorage.getItem("mishgene-characters-v1")||"[]")}catch{return []}})();
+  const savedFacts=(()=>{try{return JSON.parse(localStorage.getItem("mishgene-continuity-v1")||"[]")}catch{return []}})();
+  const typedCast=value("story-cast").split(/\n+/).map(x=>clean(x)).filter(Boolean);
+  const cast=typedCast.length?typedCast:savedCharacters.map(c=>c.name+(c.role?" — "+c.role:""));
   const rules=value("story-rules");
   const hero=cast[0]?.split(/[—–-]/)[0]?.trim()||"the central character";
   const antagonist=cast[1]?.split(/[—–-]/)[0]?.trim()||"the opposing force";
@@ -161,9 +164,10 @@ checkHealth();
   lines.push("SCENE / SEQUENCE BREAKDOWN");
   sceneBeats.slice(0,sceneCount).forEach((beat,i)=>lines.push(String(i+1).padStart(2,"0")+". "+beat+"\n   Purpose: move the plot, reveal character or change the audience's understanding.\n   Visual: choose one clear action, location and camera idea."));
   lines.push("","CHARACTER BIBLE — DEVELOPMENT PROMPTS");
-  (cast.length?cast:[hero,antagonist]).forEach((c,i)=>lines.push((i+1)+". "+c+"\n   Define: visual identity, age range if relevant, wardrobe, voice, personality, desire, fear, secret, relationship to others and how they change."));
+  if(savedCharacters.length){savedCharacters.forEach((c,i)=>lines.push((i+1)+". "+c.name+(c.role?" — "+c.role:"")+"\n   Appearance / wardrobe: "+(c.look||"Not recorded")+"\n   Personality: "+(c.personality||"Not recorded")+"\n   Goal / fear / secret: "+(c.goal||"Not recorded")+"\n   Voice: "+(c.voice||"Not recorded")+"\n   Relationships / rules: "+(c.links||"Not recorded")));}else{(cast.length?cast:[hero,antagonist]).forEach((c,i)=>lines.push((i+1)+". "+c+"\n   Define: visual identity, age range if relevant, wardrobe, voice, personality, desire, fear, secret, relationship to others and how they change."));}
   lines.push("","CONTINUITY CHECKLIST","• Keep names, appearance, wardrobe and voice consistent between scenes.","• Track time of day, dates, travel, injuries, props and who knows each secret.","• Record locations and geography; do not teleport characters between scenes.","• Preserve established relationships and consequences of earlier choices.","• Check that every scene changes information, emotion or the situation.");
   if(rules)lines.push("","USER-DEFINED CANON — PRESERVE THESE FACTS",rules);
+  if(savedFacts.length){lines.push("","SAVED PROJECT CONTINUITY LEDGER");savedFacts.forEach(f=>lines.push("• ["+f.category+(f.where?" · "+f.where:"")+"] "+f.detail));}
   lines.push("","NEXT WRITING PASS","1. Replace generic beats with specific events from your world.","2. Give every major character a distinct voice and a choice that affects the plot.","3. Write scene objectives, conflict and outcome before drafting dialogue.","4. Verify cultural, historical or technical facts independently when accuracy matters.","5. Save this blueprint and update the continuity notes after each revision.");
   const text=lines.join("\n");
   output.textContent=text;byId("story-output-title").textContent=titleCase(title)+" — working blueprint";
