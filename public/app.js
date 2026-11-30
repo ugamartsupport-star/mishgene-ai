@@ -474,3 +474,90 @@ checkHealth();
  });
  render();
 })();
+
+ 
+/* Production Command Center: project-wide local status and portable backup. */
+(() => {
+ const $=id=>document.getElementById(id);
+ if(!$("pc-refresh"))return;
+ const keys={
+  projectBrain:"mishgene-project-brain-v1",
+  storyLab:"mishgene-story-lab-v1",
+  characters:"mishgene-characters-v1",
+  continuity:"mishgene-continuity-v1",
+  screenplay:"mishgene-screenplay-v1",
+  storyboard:"mishgene-storyboard-v1",
+  soundEdit:"mishgene-sound-edit-v1",
+  productionBible:"mishgene-production-bible-v1"
+ };
+ const read=key=>{try{return JSON.parse(localStorage.getItem(key)||"null")}catch{return null}};
+ const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+ const nonempty=value=>typeof value==="string"&&value.trim().length>0;
+ const stages=[
+  {id:"story",label:"Story & world",detail:"pc-story-detail",state:"pc-story-state",ready:d=>!!(d.storyLab?.blueprint||nonempty(d.projectBrain?.["project-story"])||nonempty(d.storyLab?.fields?.["story-premise"])),summary:d=>d.storyLab?.blueprint?"Story blueprint saved":nonempty(d.projectBrain?.["project-story"])?"Project story notes saved":"Story notes saved"},
+  {id:"canon",label:"Characters & canon",detail:"pc-canon-detail",state:"pc-canon-state",ready:d=>(Array.isArray(d.characters)&&d.characters.length>0)||(Array.isArray(d.continuity)&&d.continuity.length>0),summary:d=>(d.characters?.length||0)+" character profile(s) · "+(d.continuity?.length||0)+" canon fact(s)"},
+  {id:"script",label:"Screenplay",detail:"pc-script-detail",state:"pc-script-state",ready:d=>nonempty(d.screenplay?.text),summary:d=>{const n=(d.screenplay?.text||"").split(/\r?\n/).filter(x=>/^(INT\.|EXT\.|INT\/EXT\.|I\/E\.)/i.test(x.trim())).length;return n+" scene heading(s) in saved screenplay";}},
+  {id:"visual",label:"Storyboard & shots",detail:"pc-visual-detail",state:"pc-visual-state",ready:d=>nonempty(d.storyboard?.text),summary:d=>d.storyboard?.title||"Shot plan saved"},
+  {id:"sound",label:"Sound & edit",detail:"pc-sound-detail",state:"pc-sound-state",ready:d=>nonempty(d.soundEdit?.text),summary:d=>d.soundEdit?.title||"Post-production plan saved"},
+  {id:"assets",label:"Production assets",detail:"pc-assets-detail",state:"pc-assets-state",ready:d=>(d.productionBible?.assets?.length||0)>0||(d.productionBible?.scenes?.length||0)>0,summary:d=>(d.productionBible?.assets?.length||0)+" asset(s) · "+(d.productionBible?.scenes?.length||0)+" scene checklist(s)"}
+ ];
+ function snapshot(){
+  const d={};Object.entries(keys).forEach(([name,key])=>d[name]=read(key));
+  return d;
+ }
+ function render(){
+  const d=snapshot(),ready=stages.filter(s=>s.ready(d)).length;
+  const project=d.projectBrain?.["project-name"]||d.storyLab?.fields?.["story-title"]||d.screenplay?.title||"Untitled project";
+  $("pc-project-name").textContent=project;
+  $("pc-project-detail").textContent=d.storyLab?.fields?.["story-genre"]||d.projectBrain?.["project-genre"]||"Creative project · saved on this device";
+  $("pc-progress-label").textContent=ready+" / 6 stages";
+  $("pc-progress-bar").style.width=(ready/6*100)+"%";
+  $("pc-progress-note").textContent=ready===6?"All six workflow stages have saved material. Review each stage before production.":ready===0?"Start with a story idea, or open a workspace below.":(6-ready)+" stage(s) still need saved material.";
+  stages.forEach(s=>{
+   const ok=s.ready(d);
+   $("pc-"+s.id+"-detail").textContent=ok?s.summary(d):"No saved "+s.label.toLowerCase()+" yet";
+   $("pc-"+s.id+"-state").textContent=ok?"Saved":"To do";
+   const card=document.querySelector('[data-stage="'+s.id+'"]');
+   if(card)card.classList.toggle("is-ready",ok);
+  });
+  return d;
+ }
+ $("pc-refresh").addEventListener("click",()=>{render();$("pc-status").textContent="Project status refreshed from this browser's saved workspaces.";});
+ $("pc-export").addEventListener("click",()=>{
+  const data=render(),payload={app:"MishGene AI",type:"full-project-backup",version:1,exportedAt:new Date().toISOString(),data};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="mishgene-full-project-backup.json";a.click();URL.revokeObjectURL(url);
+  $("pc-status").textContent="Full project backup exported. Keep the JSON file somewhere safe.";
+ });
+ $("pc-import").addEventListener("click",()=>$("pc-import-file").click());
+ $("pc-import-file").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];if(!file)return;
+  try{
+   const payload=JSON.parse(await file.text());
+   if(payload.app!=="MishGene AI"||payload.type!=="full-project-backup"||!payload.data||typeof payload.data!=="object")throw new Error("This is not a MishGene full project backup.");
+   const validators={
+    projectBrain:v=>v===null||(v&&typeof v==="object"&&!Array.isArray(v)),
+    storyLab:v=>v===null||(v&&typeof v==="object"&&!Array.isArray(v)),
+    characters:v=>v===null||Array.isArray(v),
+    continuity:v=>v===null||Array.isArray(v),
+    screenplay:v=>v===null||(v&&typeof v==="object"&&!Array.isArray(v)),
+    storyboard:v=>v===null||(v&&typeof v==="object"&&!Array.isArray(v)),
+    soundEdit:v=>v===null||(v&&typeof v==="object"&&!Array.isArray(v)),
+    productionBible:v=>v===null||(v&&typeof v==="object"&&!Array.isArray(v)&&Array.isArray(v.assets)&&Array.isArray(v.scenes))
+   };
+   for(const [name,key] of Object.entries(keys)){
+    if(Object.prototype.hasOwnProperty.call(payload.data,name)){
+     if(!validators[name](payload.data[name]))throw new Error("The "+name+" section has an invalid format. No project data was imported.");
+    }
+   }
+   for(const [name,key] of Object.entries(keys)){
+    if(Object.prototype.hasOwnProperty.call(payload.data,name)){
+     if(payload.data[name]===null)localStorage.removeItem(key);else write(key,payload.data[name]);
+    }
+   }
+   render();$("pc-status").textContent="Project backup imported. Matching saved workspaces have been replaced on this device.";
+  }catch(error){$("pc-status").textContent="Import failed: "+error.message;}
+  event.target.value="";
+ });
+ render();
+})();
