@@ -247,3 +247,28 @@ footer{position:relative}footer:before{content:"";position:absolute;top:-1px;lef
 @media(max-width:900px){.production-layout{grid-template-columns:1fr}}
 @media(max-width:650px){.production-bible{padding:42px 0 18px}.production-bible h2{font-size:24px}.production-controls,.production-assets,.production-checklist{padding:12px}.production-scenes{grid-template-columns:1fr}.production-assets-head{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.production-bible *{scroll-behavior:auto}}
+
+/* Production Command Center */
+.production-command{padding:52px 0 28px;position:relative}
+.command-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.command-heading h2{font:600 28px "Space Grotesk";margin:11px 0 8px}
+.command-heading h2 em{font-style:normal;color:#a990ff}
+.command-live{display:inline-flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #3a4560;border-radius:30px;color:#aebbd2;font-size:8px;letter-spacing:1.3px;white-space:nowrap}
+.command-live i{width:6px;height:6px;border-radius:50%;background:#77e2bd;box-shadow:0 0 9px #77e2bd}
+.command-overview{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px;margin:17px 0 13px}
+.command-project,.command-progress{padding:17px;border:1px solid #30334b;border-radius:11px;background:linear-gradient(145deg,#151a2a,#101421);min-width:0}
+.command-project{display:flex;flex-direction:column;gap:8px}.command-project strong{font:600 19px "Space Grotesk";color:#f0edff;overflow-wrap:anywhere}.command-project small,.command-progress small{font-size:9px;line-height:1.5;color:#929db2}
+.command-progress-top{display:flex;justify-content:space-between;gap:10px;font-size:8px;letter-spacing:1.1px;color:#a5afc4}.command-progress-top strong{font:600 11px "Space Grotesk";color:#d8cbff;letter-spacing:0}
+.command-track{height:7px;border-radius:10px;background:#272c40;overflow:hidden;margin:15px 0 10px}.command-track span{display:block;width:0;height:100%;border-radius:10px;background:linear-gradient(90deg,#8d76e8,#62d6e9);transition:width .35s ease}
+.command-stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.command-stage{display:grid;grid-template-columns:29px minmax(0,1fr) auto 12px;align-items:center;gap:10px;min-width:0;padding:13px;border:1px solid #30364b;border-radius:10px;background:#111725;text-decoration:none;transition:border-color .2s,transform .2s}
+.command-stage:hover{border-color:#806ac0;transform:translateY(-2px)}.command-stage.is-ready{border-color:#41695f;background:linear-gradient(120deg,#14241f,#111725)}
+.command-number{display:grid;place-items:center;width:28px;height:28px;border:1px solid #62538e;border-radius:8px;color:#c9baff;font:600 10px "Space Grotesk"}
+.command-stage small{display:block;color:#8f9ab1;font-size:7px;letter-spacing:1.1px;margin-bottom:4px}.command-stage strong{display:block;color:#e7e9f4;font:600 11px "Space Grotesk"}.command-stage p{margin:4px 0 0;color:#98a3b9;font-size:9px;line-height:1.4;overflow-wrap:anywhere}
+.command-state{font-size:8px;color:#9aa5ba;white-space:nowrap}.command-stage.is-ready .command-state{color:#8de0bc}.command-arrow{color:#8894aa;font-size:13px}
+.command-tools{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:13px;padding:15px;border:1px solid #30334b;border-radius:10px;background:#131827}
+.command-tools strong{font:600 12px "Space Grotesk"}.command-tools p{max-width:460px;margin:5px 0 0;color:#929db2;font-size:9px;line-height:1.55}
+.command-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}.command-actions button{padding:9px 11px;border:1px solid #65558e;border-radius:7px;background:#a184ff18;color:#d7cbff;font:600 9px "DM Sans";cursor:pointer}.command-actions button:hover{background:#9b7aff35}
+@media(max-width:850px){.command-tools{align-items:flex-start;flex-direction:column}.command-actions{justify-content:flex-start}}
+@media(max-width:650px){.production-command{padding:40px 0 18px}.command-heading h2{font-size:24px}.command-heading{flex-direction:column}.command-overview{grid-template-columns:1fr}.command-stages{grid-template-columns:1fr}.command-stage{grid-template-columns:27px minmax(0,1fr) auto 10px;padding:11px}.command-tools{padding:12px}.command-actions button{font-size:8px;padding:8px}}
+@media(prefers-reduced-motion:reduce){.command-track span,.command-stage{transition:none}}
