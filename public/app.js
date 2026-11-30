@@ -95,21 +95,39 @@ checkHealth();
  try{const saved=JSON.parse(localStorage.getItem(key)||"null");if(saved)fields.forEach(id=>{if(typeof saved[id]==="string")$(id).value=saved[id];});}catch{}
  $("save-brain")?.addEventListener("click",save);
  $("clear-brain")?.addEventListener("click",()=>{fields.forEach(id=>$(id).value="");status.textContent="Fields cleared. Previously saved memory remains until you save the empty form.";status.classList.remove("saved");});
- document.querySelectorAll("[data-universe]").forEach(button=>button.addEventListener("click",()=>{
-  const kind=button.dataset.universe;
-  const settings={
-   movie:["movie","A cinematic movie scene with a clear dramatic objective, expressive characters, intentional camera movement, motivated lighting and a strong visual mood."],
-   comedy:["comedy","A funny short comedy scene with a clear setup, relatable characters, escalating misunderstanding, expressive reactions and a memorable punchline."],
-   social:["social","A fast-paced vertical social video with a strong opening hook, one clear idea, engaging visuals, concise narration and a satisfying ending."],
-   documentary:["documentary","A thoughtful documentary scene grounded in real places and people, naturalistic visuals, respectful storytelling and clear factual context."],
-   animation:["animation","A richly designed animated fantasy scene with expressive characters, a coherent visual world, clear action and cinematic movement."],
-   commercial:["commercial","A polished brand or product film with a clear value proposition, premium lighting, deliberate camera movement and a memorable final frame."]
-  }[kind];
-  if(settings){
-   $("project-genre").value=settings[0];promptEl.value=settings[1];promptEl.dispatchEvent(new Event("input"));
-   window.location.hash="#studio-"+kind;
-  }
- }));
+ const universeSettings={
+  movie:["movie","A cinematic movie scene with a clear dramatic objective, expressive characters, intentional camera movement, motivated lighting and a strong visual mood."],
+  comedy:["comedy","A funny short comedy scene with a clear setup, relatable characters, escalating misunderstanding, expressive reactions and a memorable punchline."],
+  social:["social","A fast-paced vertical social video with a strong opening hook, one clear idea, engaging visuals, concise narration and a satisfying ending."],
+  documentary:["documentary","A thoughtful documentary scene grounded in real places and people, naturalistic visuals, respectful storytelling and clear factual context."],
+  animation:["animation","A richly designed animated fantasy scene with expressive characters, a coherent visual world, clear action and cinematic movement."],
+  commercial:["commercial","A polished brand or product film with a clear value proposition, premium lighting, deliberate camera movement and a memorable final frame."]
+ };
+ function openUniverse(kind){
+  const settings=universeSettings[kind];
+  if(!settings)return;
+  $("project-genre").value=settings[0];
+  promptEl.value=settings[1];
+  promptEl.dispatchEvent(new Event("input"));
+  window.location.hash="#studio-"+kind;
+ }
+ document.querySelectorAll(".universe-card[data-universe]").forEach(card=>{
+  const kind=card.dataset.universe;
+  const action=card.querySelector("button");
+  card.tabIndex=0;
+  card.setAttribute("role","group");
+  card.setAttribute("aria-label",(card.querySelector("b")?.textContent||"Creative studio")+" — open studio");
+  card.addEventListener("click",event=>{
+   if(event.target.closest("button"))return;
+   openUniverse(kind);
+  });
+  card.addEventListener("keydown",event=>{
+   if(event.target!==card||!(event.key==="Enter"||event.key===" "))return;
+   event.preventDefault();
+   openUniverse(kind);
+  });
+  action?.addEventListener("click",()=>openUniverse(kind));
+ });
 })();
 
 /* Reveal all creative-universe and project-brain sections with accessible motion. */
