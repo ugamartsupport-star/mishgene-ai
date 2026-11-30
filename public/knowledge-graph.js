@@ -32,7 +32,7 @@
    data.nodes.filter(n=>n.type==="character"&&n.id!==ch.id).forEach(other=>{const text=(ch.raw.links||"").toLowerCase();if(text.includes(other.name.toLowerCase()))addEdge(ch.id,other.id,true);});
   });
   data.nodes.filter(n=>n.type==="asset").forEach(asset=>{
-   data.nodes.filter(n=>n.type==="scene").forEach((scene,i)=>{const refs=(asset.raw.scenes||"").toLowerCase();if(refs&&(refs.includes(scene.name.toLowerCase())||new RegExp("(?:^|\\\\D)"+(i+1)+"(?:\\\\D|$)").test(refs)))addEdge(asset.id,scene.id,true);});
+   data.nodes.filter(n=>n.type==="scene").forEach((scene,i)=>{const refs=(asset.raw.scenes||"").toLowerCase();if(refs&&(refs.includes(scene.name.toLowerCase())||(refs.match(/\\d+/g)||[]).includes(String(i+1))))addEdge(asset.id,scene.id,true);});
   });
   data.nodes.filter(n=>n.type==="canon").forEach(fact=>{
    data.nodes.filter(n=>n.type==="scene").forEach((scene,i)=>{const where=(fact.raw.where||"").toLowerCase();if(where&&(where.includes(scene.name.toLowerCase())||new RegExp("(?:^|\\\\D)"+(i+1)+"(?:\\\\D|$)").test(where)))addEdge(fact.id,scene.id,true);});
