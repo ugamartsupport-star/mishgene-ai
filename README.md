@@ -1,42 +1,46 @@
 # MishGene AI
 
-MishGene AI is a responsive AI video creation studio built for Cloudflare Workers. It includes a prompt-based creator, format and duration controls, a Worker API, and a provider adapter that keeps API credentials server-side.
+MishGene AI is a responsive AI video creation studio for Cloudflare Workers, integrated with Replicate official MiniMax Video-01 text-to-video model.
 
 ## Features
+- Responsive prompt-based video creation UI.
+- Real asynchronous video generation through Replicate.
+- Live status polling and generated video preview.
+- API token stored only as a Cloudflare Worker secret.
+- No frontend framework or database required.
 
-- Responsive creative studio UI for desktop and mobile.
-- Prompt, negative prompt, duration (3–15 seconds), and aspect-ratio controls.
-- Worker API routes: `GET /api/health`, `POST /api/generate`, and optional `GET /api/status/:id`.
-- Demo mode when no provider credentials are configured.
-- Server-side provider credentials; secrets are never sent to the browser.
-- No database or frontend framework required.
+## Model behavior
+The default model is `minimax/video-01`. It generates six-second videos from text prompts. The current interface reflects the model fixed six-second landscape workflow; unsupported duration and aspect-ratio controls are not offered.
 
-## Run locally
+Replicate currently lists MiniMax Video-01 at **$0.50 per generated output video**. Pricing can change; check the live model page before use: https://replicate.com/minimax/video-01
 
+## Configure Replicate
+1. Create or sign in to a Replicate account: https://replicate.com/
+2. Create an API token: https://replicate.com/account/api-tokens
+3. In Cloudflare Dashboard, open Workers & Pages → mishgene-ai → Settings → Variables and Secrets.
+4. Add a secret named `REPLICATE_API_TOKEN` with your Replicate token.
+5. Optionally add a plain-text variable named `REPLICATE_MODEL` with value `minimax/video-01`.
+6. Redeploy the Worker.
+
+Never put the token in frontend code, GitHub, or chat.
+
+## API routes
+- `GET /api/health` — checks whether the Replicate secret is configured.
+- `POST /api/generate` — creates an asynchronous Replicate prediction.
+- `GET /api/status/:id` — retrieves prediction status and output.
+
+The browser polls the status endpoint while generation runs and previews the returned MP4 URL when successful.
+
+## Local development
 Requires Node.js 20 or newer.
 
 ```bash
 npm install
+npx wrangler secret put REPLICATE_API_TOKEN
 npm run dev
 ```
 
-## Connect a video-generation provider
-
-The generic adapter sends a bearer-authenticated JSON request containing `prompt`, `negative_prompt`, `duration`, and `aspect_ratio` to the configured provider endpoint.
-
-Configure Worker secrets (never commit API keys):
-
-```bash
-npx wrangler secret put VIDEO_PROVIDER_URL
-npx wrangler secret put VIDEO_PROVIDER_API_KEY
-```
-
-Optionally set `VIDEO_PROVIDER_STATUS_URL` as a Worker secret if the provider supports `GET {base}/{job_id}`. The app exposes this through `GET /api/status/:id`.
-
-**Important:** A compatible provider must be connected before real video files can be generated. Without it, the app intentionally returns a clearly labeled demo request instead of pretending to create a video. Provider APIs differ, so adapt the request and response mapping to the provider's official documentation before production use.
-
-## Deploy to Cloudflare Workers
-
+## Deploy
 ```bash
 npm install
 npm run check
@@ -45,9 +49,5 @@ npm run deploy
 
 Cloudflare Git integration settings: root directory `/`, build command `npm install && npm run check`, deploy command `npm run deploy`.
 
-## Production checklist
-
-- Keep provider credentials in Worker secrets.
-- Add authentication, quotas/rate limiting, and abuse controls before opening generation publicly.
-- Review provider terms, costs, content policy, and data retention.
-- Third-party video inference may incur charges; the studio UI itself does not make inference free.
+## Production readiness
+Add authentication, per-user quotas, rate limiting, abuse prevention, and persistent job history before opening this publicly. Replicate inference is paid; the studio UI does not make model usage free. Generated file URL availability and retention follow Replicate policies.
