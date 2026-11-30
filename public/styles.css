@@ -175,3 +175,16 @@ footer{position:relative}footer:before{content:"";position:absolute;top:-1px;lef
 @keyframes icon-soft-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media(max-width:650px){.universe-visual{height:148px}.visual-orbit{transform:scale(.82)}.orbit-b{transform:rotate(58deg) scale(.82)}.orbit-c{transform:rotate(-48deg) scale(.82)}.visual-caption{font-size:6px;letter-spacing:1.3px}.label-story{left:12%}.label-world{right:12%}.label-film{left:14%}.label-memory{right:10%}}
 @media(prefers-reduced-motion:reduce){.universe-visual:before,.universe-visual:after,.universe-visual-core,.visual-orbit,.universe-icon,.universe-card:before{animation:none!important}.studio-motion-ready .creative-universe,.studio-motion-ready .project-brain,.studio-motion-ready .universe-card{opacity:1;transform:none;transition:none}}
+
+
+/* Story Development Lab */
+.story-workshop{padding:64px 0 28px;position:relative}.story-workshop h2{font:600 28px "Space Grotesk";margin:13px 0 10px}.story-workshop h2 em{font-style:normal;color:#a990ff}
+.story-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:15px;align-items:start}
+.story-controls,.story-output{padding:19px;border:1px solid #30334b;border-radius:12px;background:linear-gradient(145deg,#151a2a,#101421);min-width:0}
+.story-controls input,.story-controls select{height:41px;padding:0 11px;margin-bottom:14px}.story-controls textarea{height:88px;min-height:70px;margin-bottom:14px}
+.story-generate{margin:4px 0 12px}.story-tools{display:flex;flex-wrap:wrap;gap:7px}.story-tools button,.story-output-head button{border:1px solid #65558e;background:#a184ff18;color:#d7cbff;border-radius:7px;padding:9px 10px;font:600 9px "DM Sans";cursor:pointer}.story-tools button:hover,.story-output-head button:hover{background:#9b7aff35}
+.story-output-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.story-output-head .step{display:inline-grid;margin-bottom:9px}.story-output-head h3{font:600 15px "Space Grotesk";margin:0}.story-output pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:760px;overflow:auto;margin:0;padding:15px;border:1px solid #292f43;border-radius:8px;background:#0b101b;color:#d7dbea;font:11px/1.75 "DM Sans",sans-serif}
+.story-disclaimer{margin:12px 0 0;color:#929bb0;font-size:9px;line-height:1.7}
+@media(max-width:900px){.story-layout{grid-template-columns:1fr}}
+@media(max-width:650px){.story-workshop{padding:45px 0 16px}.story-workshop h2{font-size:24px}.story-controls,.story-output{padding:13px}.story-output-head{align-items:flex-start}.story-output pre{max-height:600px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.story-workshop *{scroll-behavior:auto}}
