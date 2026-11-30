@@ -50,3 +50,7 @@ Cloudflare Git integration: root directory `/`, build command `npm install && np
 - The current free model is not a 1080p/4K production upscaler.
 - This starter does not include user accounts, per-user limits, persistent job history, or production abuse protection.
 - The Worker contains no paid-provider fallback.
+
+## Automated validation
+
+GitHub Actions runs on pull requests and pushes to `main`. The checks install the existing development dependencies, verify Worker JavaScript syntax, check every browser JavaScript file for syntax errors, and validate that local JavaScript assets and in-page navigation targets referenced by `public/index.html` exist. Run the same checks locally with `npm test`.
