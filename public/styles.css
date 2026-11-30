@@ -636,3 +636,15 @@ body.mg-reduce-motion *,body.mg-reduce-motion *:before,body.mg-reduce-motion *:a
 .neural-node .mg-icon{width:18px;height:18px}
 .universe-card[data-universe]:hover .universe-icon{color:#e1d8ff;border-color:#9c83e7;box-shadow:0 0 24px #9b7aff25}
 @media(prefers-reduced-motion:reduce){.mg-icon{transition:none}}
+
+/* Unified Lucide-style icon language across MishGene AI. */
+.mg-icon{display:inline-block;width:20px;height:20px;flex:0 0 auto;vertical-align:middle;overflow:visible;transition:color .18s ease,transform .18s ease}
+.nav .nav-icon{width:17px;height:17px;color:#b9a6f5;opacity:.92}
+.nav.active .nav-icon{color:#d8ccff}
+.universe-icon{width:44px;height:44px;display:grid;place-items:center;border:1px solid #514477;border-radius:12px;background:linear-gradient(145deg,#9b7aff20,#66dfff0b);color:#c8b8ff;box-shadow:inset 0 1px #ffffff0d,0 0 22px #9575ff12}
+.universe-icon .studio-icon{width:23px;height:23px}
+.help-icon .mg-icon{width:22px;height:22px}
+.search-glyph .mg-icon,.ug-search-wrap>span .mg-icon{width:17px;height:17px}
+.neural-node .mg-icon{width:18px;height:18px}
+.universe-card[data-universe]:hover .universe-icon{color:#e1d8ff;border-color:#9c83e7;box-shadow:0 0 24px #9b7aff25}
+@media(prefers-reduced-motion:reduce){.mg-icon{transition:none}}
