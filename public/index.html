@@ -117,6 +117,11 @@
  <div class="canon-ai-heading"><div><span class="step">LIVE AI · REVIEW FIRST</span><h4 id="canon-ai-title">Character & Continuity <em>AI Assistant.</em></h4><p>Ask the connected model to develop a character profile, review a scene against your saved canon, or identify contradictions before you revise the project.</p></div><span class="canon-ai-orbit" aria-hidden="true">✦</span></div>
  <label class="field-label" for="canon-ai-task">What should MishGene examine?</label>
  <textarea id="canon-ai-task" maxlength="2200" placeholder="Example: Review this new scene against Amina’s established history, relationships and the continuity ledger. List each contradiction, explain why it matters, and suggest a minimal fix."></textarea>
+ <div class="canon-ai-profile-actions"><button type="button" id="canon-ai-profile">✦ Draft a character profile</button><span>Creates a suggested draft from your description; it will not save canon automatically.</span></div>
+ <div id="canon-ai-profile-preview" class="canon-ai-profile-preview" hidden>
+  <b>Suggested character profile</b><div id="canon-ai-profile-fields"></div>
+  <button type="button" id="canon-ai-profile-apply">Approve draft · Fill Character Bible form</button>
+ </div>
  <div class="canon-ai-actions"><button type="button" id="canon-ai-run">✦ Analyse with AI</button><button type="button" id="canon-ai-save" disabled>Save to review queue</button></div>
  <p id="canon-ai-status" class="canon-ai-status" role="status">The AI reads your saved character and continuity notes only when you run an analysis. Suggestions are not approved canon.</p>
  <div id="canon-ai-result" class="canon-ai-result" aria-live="polite">Your character analysis or continuity report will appear here.</div>
