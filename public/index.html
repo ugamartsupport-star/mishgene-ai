@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css">
 </head>
 <body><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="fx-grid" aria-hidden="true"></div><div class="fx-scan" aria-hidden="true"></div><div class="shell">
-<aside class="sidebar"><a class="brand" href="#"><span class="brand-mark">M</span><span>MishGene<span class="brand-ai"> AI</span></span></a><div class="side-label">YOUR WORKSPACE</div><a class="nav active" href="#"><span>✦</span> Create video</a><a class="nav" href="#creative-universe"><span>◈</span> Creative universe</a><a class="nav" href="#project-brain"><span>✧</span> Project brain</a><a class="nav" href="#story-workshop"><span>✦</span> Story development lab</a><a class="nav" href="#continuity-lab"><span>◉</span> Character & continuity</a><a class="nav" href="#screenplay-lab"><span>▤</span> Screenplay workshop</a><a class="nav" href="#formats"><span>▦</span> Social formats</a><a class="nav" href="#how"><span>▤</span> How it works</a><div class="side-bottom"><div class="help-card"><div class="help-icon">✧</div><strong>Ideas deserve to move.</strong><p>Turn a clear creative brief into a visual story worth sharing.</p></div><div class="profile"><div class="avatar">MG</div><div><strong>MishGene Studio</strong><small>Free creative workspace</small></div><span class="dots">•••</span></div></div></aside>
+<aside class="sidebar"><a class="brand" href="#"><span class="brand-mark">M</span><span>MishGene<span class="brand-ai"> AI</span></span></a><div class="side-label">YOUR WORKSPACE</div><a class="nav active" href="#"><span>✦</span> Create video</a><a class="nav" href="#creative-universe"><span>◈</span> Creative universe</a><a class="nav" href="#project-brain"><span>✧</span> Project brain</a><a class="nav" href="#story-workshop"><span>✦</span> Story development lab</a><a class="nav" href="#continuity-lab"><span>◉</span> Character & continuity</a><a class="nav" href="#screenplay-lab"><span>▤</span> Screenplay workshop</a><a class="nav" href="#storyboard-lab"><span>▧</span> AI director & storyboard</a><a class="nav" href="#formats"><span>▦</span> Social formats</a><a class="nav" href="#how"><span>▤</span> How it works</a><div class="side-bottom"><div class="help-card"><div class="help-icon">✧</div><strong>Ideas deserve to move.</strong><p>Turn a clear creative brief into a visual story worth sharing.</p></div><div class="profile"><div class="avatar">MG</div><div><strong>MishGene Studio</strong><small>Free creative workspace</small></div><span class="dots">•••</span></div></div></aside>
 <main class="main"><header class="topbar"><div class="crumb">Workspace <span>/</span> <b>Create video</b></div><div class="top-actions"><span class="status-dot"></span><span id="mode-label">Checking free GPU…</span><a class="upgrade" href="#how">Studio guide ↗</a></div></header>
 <section class="hero"><div class="hero-copy"><div class="eyebrow"><span></span> YOUR FREE AI CREATIVE STUDIO</div><h1>Dream it.<br><em>Direct the extraordinary.</em></h1><p>Craft cinematic scenes, shape your frame for every platform, and bring your ideas to life.</p><div class="hero-tags"><span>✦ Text to video</span><span>◈ Social-ready framing</span><span>⌁ No paid video API</span></div></div><div class="hero-art" aria-hidden="true"><div class="art-ring ring-one"></div><div class="art-ring ring-two"></div><div class="art-core"><span>✧</span><i></i></div><span class="orbit-dot orbit-dot-a"></span><span class="orbit-dot orbit-dot-b"></span><span class="art-caption">IMAGINATION<br>IN MOTION</span></div></section>
 <section class="workspace"><div class="form-panel"><div class="panel-heading"><div><span class="step">01</span><h2>Describe your vision</h2></div><span class="required">CREATIVE BRIEF</span></div>
@@ -98,6 +98,31 @@
    <div class="story-output-head"><div><span class="step">SCREENPLAY DRAFT</span><h3 id="sw-title">Your scenes will appear here.</h3></div></div>
    <textarea id="sw-output" class="screenplay-text" rows="28" placeholder="Your screenplay draft will appear here. You can edit it directly before saving or copying."></textarea>
    <p class="story-disclaimer">Capability note: this is a structured screenplay drafting tool with dialogue starters and editable scene templates, not a live generative AI writer. It uses your saved browser data and your inputs; it does not invent verified cultural facts or automatically synchronize across devices.</p>
+  </div>
+ </div>
+</section>
+
+
+<section class="storyboard-lab" id="storyboard-lab">
+ <div class="eyebrow">NEXT STAGE · VISUAL DIRECTION</div>
+ <h2>AI Director & <em>Storyboard Studio.</em></h2>
+ <p class="universe-intro">Turn your screenplay into a practical shot-by-shot production plan. Reuse saved character profiles and project canon to guide framing, camera movement, lighting, sound and visual prompts.</p>
+ <div class="storyboard-layout">
+  <div class="storyboard-controls">
+   <label class="field-label" for="sb-style">Directorial visual approach</label>
+   <select id="sb-style"><option value="Cinematic naturalism">Cinematic naturalism</option><option value="Photorealistic drama">Photorealistic drama</option><option value="Premium 3D animation">Premium 3D animation</option><option value="Documentary realism">Documentary realism</option><option value="Stylised fantasy">Stylised fantasy</option><option value="Energetic social video">Energetic social video</option></select>
+   <label class="field-label" for="sb-pacing">Shot pacing</label>
+   <select id="sb-pacing"><option value="Measured, lingering shots">Measured · atmospheric</option><option value="Balanced cinematic rhythm" selected>Balanced · cinematic</option><option value="Fast, energetic cuts">Fast · energetic</option></select>
+   <label class="field-label" for="sb-notes">Director's visual notes (optional)</label>
+   <textarea id="sb-notes" maxlength="1200" placeholder="Palette, lens feel, lighting references, camera restrictions, cultural or location details to preserve…"></textarea>
+   <button type="button" id="sb-generate" class="generate story-generate">✦ Build shot list <span class="arrow">→</span></button>
+   <div class="story-tools"><button type="button" id="sb-save">Save shot list</button><button type="button" id="sb-copy">Copy shot list</button><button type="button" id="sb-export">Export JSON</button></div>
+   <p id="sb-status" class="brain-status" role="status">Start by drafting and saving a screenplay in Screenplay Workshop. This director planner works locally in your browser.</p>
+  </div>
+  <div class="storyboard-output">
+   <div class="story-output-head"><div><span class="step">DIRECTOR'S SHOT PLAN</span><h3 id="sb-title">Your visual plan will appear here.</h3></div></div>
+   <textarea id="sb-output" class="storyboard-text" rows="28" placeholder="Your editable shot list will appear here."></textarea>
+   <p class="story-disclaimer">Capability note: this is a rule-based shot-planning workflow, not a live AI director or image/video generator. It analyses screenplay headings and combines reusable shot patterns with your saved local character and continuity notes. It does not create storyboard frames or verify that a generated video follows the plan.</p>
   </div>
  </div>
 </section>
