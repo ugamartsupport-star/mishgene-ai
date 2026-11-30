@@ -87,3 +87,28 @@ footer{position:relative}footer:before{content:"";position:absolute;top:-1px;lef
 .motion-ready .is-visible{opacity:1;transform:translateY(0)}
 @media(max-width:650px){.fx-grid{background-size:36px 36px;opacity:.1}.fx-scan{opacity:.055}.hero-art{animation-duration:10s}.form-panel:hover,.preview-panel:hover,.format-grid article:hover,.how-grid article:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.motion-ready .hero-copy,.motion-ready .workspace,.motion-ready .formats,.motion-ready .how,.motion-ready footer{opacity:1;transform:none}}
+
+/* Advanced holographic polish across every studio section */
+.sidebar{overflow:hidden;background:linear-gradient(180deg,#101322f5,#0c101bf7);backdrop-filter:blur(18px)}
+.sidebar:after{content:"";position:absolute;right:0;top:8%;height:84%;width:1px;background:linear-gradient(transparent,#a58aff,#5ddfff,transparent);background-size:100% 220%;animation:side-beam 9s linear infinite;opacity:.75}
+@keyframes side-beam{to{background-position:0 220%}}
+.topbar{position:relative;backdrop-filter:blur(12px)}
+.topbar:after{content:"";position:absolute;bottom:-1px;left:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,#a58aff88,#64dcff88,transparent);background-size:200% 100%;animation:line-flow 9s linear infinite}
+.hero-copy .eyebrow{ text-shadow:0 0 18px #a78bfa55}
+.hero h1 em{background-size:200% auto;animation:title-spectrum 8s ease-in-out infinite alternate}
+@keyframes title-spectrum{to{background-position:100% center;filter:hue-rotate(22deg)}}
+.hero-tags span{position:relative;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+.hero-tags span:hover{transform:translateY(-3px);border-color:#9f8aff;box-shadow:0 0 22px #9c7aff24}
+.form-panel,.preview-panel{backdrop-filter:blur(16px)}
+.panel-heading h2,.preview-top h2,.formats h2,.how h2{ text-shadow:0 0 24px #a88bff16}
+.formats,.how{position:relative}
+.formats:before,.how:before{content:"";position:absolute;left:0;top:35px;width:100%;height:1px;background:linear-gradient(90deg,transparent,#9d83ff55,transparent);opacity:.65}
+.format-grid article,.how-grid article{overflow:hidden}
+.format-grid article:before,.how-grid article:before{content:"";position:absolute;width:120px;height:120px;right:-70px;top:-75px;border-radius:50%;background:#9277ff18;filter:blur(20px);transition:transform .5s}
+.format-grid article:hover:before,.how-grid article:hover:before{transform:scale(2.2)}
+.how-grid article>span{display:inline-grid;place-items:center;width:30px;height:30px;border:1px solid #9f8aff66;border-radius:9px;background:linear-gradient(135deg,#a78bfa25,#5ddfff12);box-shadow:0 0 20px #9877ff22}
+.preview-tip{position:relative;overflow:hidden}
+.preview-tip:after{content:"";position:absolute;top:0;bottom:0;left:-35%;width:25%;background:linear-gradient(90deg,transparent,#b7a3ff12,transparent);transform:skewX(-18deg);animation:tip-sweep 8s ease-in-out infinite}
+@keyframes tip-sweep{0%,65%{left:-35%}100%{left:125%}}
+.profile .avatar{box-shadow:0 0 18px #a58aff33;border:1px solid #b29cff44}
+@media(prefers-reduced-motion:reduce){.sidebar:after,.topbar:after,.hero h1 em,.preview-tip:after{animation:none}}
