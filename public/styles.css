@@ -363,3 +363,7 @@ footer{position:relative}footer:before{content:"";position:absolute;top:-1px;lef
 .scene-audit-actions button:disabled{opacity:.4;cursor:not-allowed}
 .scene-audit-note{margin-top:10px;color:#929db2;font-size:9px;line-height:1.6}
 @media(max-width:650px){.scene-audit-panel{padding:13px}.scene-audit-controls{align-items:stretch;flex-direction:column}.scene-audit-controls>div{min-width:0}.scene-audit-actions button{flex:1}}
+
+.scene-audit-queue{margin-top:16px}.scene-audit-queue>div:first-child{display:flex;flex-direction:column;gap:4px;margin-bottom:9px}.scene-audit-queue b{font:600 11px "Space Grotesk";color:#d9d0f5}.scene-audit-queue small,.scene-audit-queue .canon-ai-empty{font-size:9px;color:#8994aa}
+.scene-audit-queue-item{padding:11px;margin-top:8px;border:1px solid #34334e;border-radius:8px;background:#111725}.scene-audit-queue-item>div{display:flex;justify-content:space-between;gap:10px}.scene-audit-queue-item b{font-size:10px;overflow-wrap:anywhere}.scene-audit-queue-item small{white-space:nowrap}.scene-audit-queue-item p{font-size:10px;line-height:1.6;color:#aeb8cc;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;margin:8px 0 0}
+@media(max-width:650px){.scene-audit-queue-item>div{flex-direction:column;gap:3px}}
