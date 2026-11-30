@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css">
 </head>
 <body><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="fx-grid" aria-hidden="true"></div><div class="fx-scan" aria-hidden="true"></div><div class="shell">
-<aside class="sidebar"><a class="brand" href="#"><span class="brand-mark">M</span><span>MishGene<span class="brand-ai"> AI</span></span></a><div class="side-label">YOUR WORKSPACE</div><a class="nav active" href="#"><span>✦</span> Create video</a><a class="nav" href="#creative-copilot"><span>✧</span> AI creative copilot</a><a class="nav" href="#creative-universe"><span>◈</span> Creative universe</a><a class="nav" href="#project-brain"><span>✧</span> Project brain</a><a class="nav" href="#story-workshop"><span>✦</span> Story development lab</a><a class="nav" href="#continuity-lab"><span>◉</span> Character & continuity</a><a class="nav" href="#screenplay-lab"><span>▤</span> Screenplay workshop</a><a class="nav" href="#storyboard-lab"><span>▧</span> AI director & storyboard</a><a class="nav" href="#sound-edit-lab"><span>♫</span> Sound & edit studio</a><a class="nav" href="#production-command"><span>⌘</span> Production command center</a><a class="nav" href="#production-bible"><span>▣</span> Production bible & assets</a><a class="nav" href="#formats"><span>▦</span> Social formats</a><a class="nav" href="#how"><span>▤</span> How it works</a><div class="side-bottom"><div class="help-card"><div class="help-icon">✧</div><strong>Ideas deserve to move.</strong><p>Turn a clear creative brief into a visual story worth sharing.</p></div><div class="profile"><div class="avatar">MG</div><div><strong>MishGene Studio</strong><small>Free creative workspace</small></div><span class="dots">•••</span></div></div></aside>
+<aside class="sidebar"><a class="brand" href="#"><span class="brand-mark">M</span><span>MishGene<span class="brand-ai"> AI</span></span></a><div class="side-label">YOUR WORKSPACE</div><a class="nav active" href="#"><span>✦</span> Create video</a><a class="nav" href="#creative-copilot"><span>✧</span> AI creative copilot</a><a class="nav" href="#creative-universe"><span>◈</span> Creative universe</a><a class="nav" href="#universe-graph"><span>⌘</span> Film universe graph</a><a class="nav" href="#project-brain"><span>✧</span> Project brain</a><a class="nav" href="#story-workshop"><span>✦</span> Story development lab</a><a class="nav" href="#continuity-lab"><span>◉</span> Character & continuity</a><a class="nav" href="#screenplay-lab"><span>▤</span> Screenplay workshop</a><a class="nav" href="#storyboard-lab"><span>▧</span> AI director & storyboard</a><a class="nav" href="#sound-edit-lab"><span>♫</span> Sound & edit studio</a><a class="nav" href="#production-command"><span>⌘</span> Production command center</a><a class="nav" href="#production-bible"><span>▣</span> Production bible & assets</a><a class="nav" href="#formats"><span>▦</span> Social formats</a><a class="nav" href="#how"><span>▤</span> How it works</a><div class="side-bottom"><div class="help-card"><div class="help-icon">✧</div><strong>Ideas deserve to move.</strong><p>Turn a clear creative brief into a visual story worth sharing.</p></div><div class="profile"><div class="avatar">MG</div><div><strong>MishGene Studio</strong><small>Free creative workspace</small></div><span class="dots">•••</span></div></div></aside>
 <main class="main"><header class="topbar"><div class="crumb">Workspace <span>/</span> <b>Create video</b></div><div class="top-actions"><span class="status-dot"></span><span id="mode-label">Checking free GPU…</span><a class="upgrade" href="#how">Studio guide ↗</a></div></header>
 <section class="hero"><div class="hero-copy"><div class="eyebrow"><span></span> YOUR FREE AI CREATIVE STUDIO</div><h1>Dream it.<br><em>Direct the extraordinary.</em></h1><p>Craft cinematic scenes, shape your frame for every platform, and bring your ideas to life.</p><div class="hero-tags"><span>✦ Text to video</span><span>◈ Social-ready framing</span><span>⌁ No paid video API</span></div></div><div class="hero-art" aria-hidden="true"><div class="art-ring ring-one"></div><div class="art-ring ring-two"></div><div class="art-core"><span>✧</span><i></i></div><span class="orbit-dot orbit-dot-a"></span><span class="orbit-dot orbit-dot-b"></span><span class="art-caption">IMAGINATION<br>IN MOTION</span></div></section>
 
@@ -39,6 +39,38 @@
  <div class="neural-shortcuts"><a href="#story-workshop">OPEN STORY LAB <b>↗</b></a><a href="#continuity-lab">CHARACTER SYSTEM <b>↗</b></a><a href="#storyboard-lab">DIRECTOR STUDIO <b>↗</b></a><a href="#production-command">COMMAND CENTER <b>↗</b></a></div>
  <p class="neural-disclaimer">Visual system map: the animated core and connections are interface graphics, not a live network or autonomous AI-agent telemetry. Actual AI availability is shown in Creative Copilot.</p>
 </section>
+
+<section class="universe-graph" id="universe-graph" aria-labelledby="universe-graph-title">
+ <div class="eyebrow"><span></span> PROJECT MEMORY · DATA-DRIVEN MAP</div>
+ <div class="ug-heading"><div><h2 id="universe-graph-title">Film Universe <em>Knowledge Graph.</em></h2><p class="universe-intro">Explore the people, scenes, canon facts and production assets already saved in this project. Connections appear only when your stored notes support them.</p></div><span class="ug-local-tag"><i></i> BROWSER-LOCAL DATA</span></div>
+ <div class="ug-toolbar">
+  <label class="ug-search-wrap"><span>⌕</span><input id="ug-search" type="search" maxlength="80" placeholder="Search characters, scenes, facts or assets…" aria-label="Search project graph"></label>
+  <label class="ug-filter-wrap"><span>VIEW</span><select id="ug-filter" aria-label="Filter graph nodes"><option value="all">All records</option><option value="character">Characters</option><option value="scene">Scenes</option><option value="asset">Production assets</option><option value="canon">Canon facts</option></select></label>
+  <button type="button" id="ug-refresh" class="memory-secondary">↻ Refresh graph</button>
+ </div>
+ <div class="ug-summary" id="ug-summary" aria-live="polite">Checking your saved project records…</div>
+ <div class="ug-workspace">
+  <div class="ug-graph-panel">
+   <div class="ug-graph-top"><span><i></i> KNOWLEDGE NETWORK</span><small>SELECT A NODE TO INSPECT ITS SOURCE</small></div>
+   <div class="ug-graph-stage" id="ug-graph-stage">
+    <svg id="ug-graph-svg" viewBox="0 0 900 560" role="group" aria-label="Interactive graph of saved project records"></svg>
+    <div class="ug-empty" id="ug-empty" hidden><span>✧</span><b>Your universe is waiting to be built.</b><p>Save a story, character, screenplay, continuity fact or production asset. This map will then visualize those actual records.</p></div>
+   </div>
+   <div class="ug-legend"><span><i class="character"></i> Characters</span><span><i class="scene"></i> Scenes</span><span><i class="asset"></i> Assets</span><span><i class="canon"></i> Canon facts</span><span><i class="project"></i> Project</span></div>
+  </div>
+  <aside class="ug-inspector" aria-live="polite">
+   <div class="ug-inspector-head"><span>RECORD INSPECTOR</span><b id="ug-kind">PROJECT</b></div>
+   <div class="ug-inspector-icon" id="ug-icon">M</div>
+   <h3 id="ug-name">Your project universe</h3>
+   <p id="ug-description">Select a node in the graph to inspect the saved record and its source workspace.</p>
+   <div class="ug-source"><small>SOURCE WORKSPACE</small><strong id="ug-source">MishGene project memory</strong></div>
+   <div class="ug-links" id="ug-links"><span>Connections will appear when supported by saved data.</span></div>
+   <p class="ug-inspector-note">This graph is a visualization of records on this device. It is not a live autonomous-agent network and does not invent missing relationships.</p>
+  </aside>
+ </div>
+ <div class="ug-footer"><span>FACTS ARE READ-ONLY HERE</span><span>Update the original workspace to change your project canon.</span></div>
+</section>
+
 <section class="copilot-section" id="creative-copilot">
  <div class="eyebrow"><span></span> LIVE MODEL · FREE DAILY ALLOCATION</div>
  <div class="copilot-heading"><div><h2>MishGene <em>Creative Copilot.</em></h2><p class="universe-intro">A real AI writing and creative-development assistant for your films, series, comedy, documentaries, animation and campaigns. Ask it to develop ideas, challenge a plot, draft scenes or review continuity.</p></div><div class="copilot-orbit" aria-hidden="true"><i class="copilot-ring ring-a"></i><i class="copilot-ring ring-b"></i><span>✦</span><b class="copilot-orbit-dot"></b></div></div>
@@ -276,4 +308,4 @@
 
 <section class="formats" id="formats"><div class="eyebrow">MADE FOR EVERY FEED</div><h2>One idea. <em>Every screen.</em></h2><div class="format-grid"><article><span class="ratio-box landscape"></span><div><strong>YouTube & web</strong><small>16:9 · Landscape</small></div></article><article><span class="ratio-box portrait"></span><div><strong>TikTok, Reels & Shorts</strong><small>9:16 · Full-screen vertical</small></div></article><article><span class="ratio-box square"></span><div><strong>Instagram posts</strong><small>1:1 · Square</small></div></article><article><span class="ratio-box feed"></span><div><strong>Instagram feed</strong><small>4:5 · Portrait</small></div></article></div></section>
 <section class="how" id="how"><div class="eyebrow">SIMPLE BY DESIGN</div><h2>From thought to <em>visual story.</em></h2><div class="how-grid"><article><span>01</span><h3>Imagine it</h3><p>Describe the subject, action, camera, lighting and mood.</p></article><article><span>02</span><h3>Choose your frame</h3><p>Pick a social platform, short duration and visual direction.</p></article><article><span>03</span><h3>Create & share</h3><p>Wait for the shared GPU, preview your 30-second extended video and save it.</p></article></div></section>
-<footer>© 2026 MishGene AI <span>Made for imagination ✦</span></footer></main></div><script src="/app.js" defer></script><script src="/assistant.js" defer></script><script src="/visuals.js" defer></script></body></html>
+<footer>© 2026 MishGene AI <span>Made for imagination ✦</span></footer></main></div><script src="/app.js" defer></script><script src="/assistant.js" defer></script><script src="/visuals.js" defer></script><script src="/knowledge-graph.js" defer></script></body></html>
