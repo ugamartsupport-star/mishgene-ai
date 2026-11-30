@@ -1,53 +1,64 @@
 # MishGene AI
 
-MishGene AI is a responsive AI video creation studio for Cloudflare Workers, integrated with Replicate official MiniMax Video-01 text-to-video model.
+MishGene AI is a mobile-friendly AI video creation studio. The website runs on Cloudflare Workers and uses a user-owned Hugging Face ZeroGPU Space for limited free video generation.
 
-## Features
-- Responsive prompt-based video creation UI.
-- Real asynchronous video generation through Replicate.
-- Live status polling and generated video preview.
-- API token stored only as a Cloudflare Worker secret.
-- No frontend framework or database required.
+## No paid video provider
 
-## Model behavior
-The default model is `minimax/video-01`. It generates six-second videos from text prompts. The current interface reflects the model fixed six-second landscape workflow; unsupported duration and aspect-ratio controls are not offered.
+This project does not call Replicate or any paid video API. The Worker only calls the Hugging Face Space URL configured by the owner. If the free service is not configured or is unavailable, generation fails closed; it never falls back to a paid provider.
 
-Replicate currently lists MiniMax Video-01 at **$0.50 per generated output video**. Pricing can change; check the live model page before use: https://replicate.com/minimax/video-01
+Hugging Face currently documents **5 minutes of daily ZeroGPU time for free accounts**. This quota is shared across ZeroGPU Spaces used by that account, resets 24 hours after first use, and GPU queues may be busy. See https://huggingface.co/docs/hub/spaces-zerogpu. Free personal accounts in good standing can host up to two ZeroGPU Spaces; Hugging Face says the account needs a verified email and must be at least 30 days old.
 
-## Configure Replicate
-1. Create or sign in to a Replicate account: https://replicate.com/
-2. Create an API token: https://replicate.com/account/api-tokens
-3. In Cloudflare Dashboard, open Workers & Pages → mishgene-ai → Settings → Variables and Secrets.
-4. Add a secret named `REPLICATE_API_TOKEN` with your Replicate token.
-5. Optionally add a plain-text variable named `REPLICATE_MODEL` with value `minimax/video-01`.
-6. Redeploy the Worker.
+## Free video model Space
 
-Never put the token in frontend code, GitHub, or chat.
+The `hf-space/` folder contains a Gradio Space using the open `THUDM/CogVideoX-2b` text-to-video model.
+
+1. Create or sign in to a **free** account at https://huggingface.co/join.
+2. Create a new Space at https://huggingface.co/new-space.
+3. Choose the Gradio SDK and select ZeroGPU hardware. Keep the Space public so its API can be reached.
+4. Upload the files from this repository's `hf-space/` folder to the Space: `app.py`, `README.md`, and `requirements.txt`.
+5. Wait for the Space to build. Its runtime URL should look like `https://your-space-name.hf.space`.
+
+The model can be slow and the free daily quota is small. A generation may use much of the daily allowance; there is no unlimited-free promise.
+
+## Connect the Space to Cloudflare
+
+In Cloudflare Dashboard → Workers & Pages → `mishgene-ai` → Settings → Variables and Secrets, add these as **secrets**:
+
+- `HF_SPACE_URL`: your Space runtime URL, for example `https://your-space-name.hf.space`.
+- `HF_TOKEN`: a Hugging Face access token with permission to call your Space. Create one at https://huggingface.co/settings/tokens.
+
+Use a free Hugging Face account and do not add a payment method or purchase credits if you want to avoid charges. Do not use a PRO account with prepaid credits for this zero-billing setup. Never put the token in frontend code, GitHub, or chat. Redeploy the Worker after adding the secrets.
+
+If the old `REPLICATE_API_TOKEN` secret exists in Cloudflare, remove it. The current code does not use it, but removing it avoids confusion.
 
 ## API routes
-- `GET /api/health` — checks whether the Replicate secret is configured.
-- `POST /api/generate` — creates an asynchronous Replicate prediction.
-- `GET /api/status/:id` — retrieves prediction status and output.
 
-The browser polls the status endpoint while generation runs and previews the returned MP4 URL when successful.
+- `GET /api/health` — checks whether the free Space URL and token are configured.
+- `POST /api/generate` — queues a Gradio generation call.
+- `GET /api/status/:id` — waits for and returns the completed video URL.
 
 ## Local development
+
 Requires Node.js 20 or newer.
 
 ```bash
 npm install
-npx wrangler secret put REPLICATE_API_TOKEN
 npm run dev
 ```
 
 ## Deploy
+
 ```bash
 npm install
 npm run check
 npm run deploy
 ```
 
-Cloudflare Git integration settings: root directory `/`, build command `npm install && npm run check`, deploy command `npm run deploy`.
+Cloudflare Git integration: root directory `/`, build command `npm install && npm run check`, deploy command `npm run deploy`.
 
-## Production readiness
-Add authentication, per-user quotas, rate limiting, abuse prevention, and persistent job history before opening this publicly. Replicate inference is paid; the studio UI does not make model usage free. Generated file URL availability and retention follow Replicate policies.
+## Important limitations
+
+- Free ZeroGPU access is limited, shared, and queue-based.
+- The demo Space uses CogVideoX-2b; performance and availability depend on Hugging Face.
+- This starter does not yet include user accounts, per-user limits, persistent job history, or production abuse protection.
+- The Worker contains no paid-provider fallback.
