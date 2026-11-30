@@ -208,3 +208,15 @@ footer{position:relative}footer:before{content:"";position:absolute;top:-1px;lef
 .screenplay-text:focus{outline:1px solid #8f77db}.screenplay-output .story-output-head{margin-bottom:12px}
 @media(max-width:900px){.screenplay-layout{grid-template-columns:1fr}}
 @media(max-width:650px){.screenplay-lab{padding:42px 0 18px}.screenplay-lab h2{font-size:24px}.screenplay-controls,.screenplay-output{padding:12px}.screenplay-text{min-height:520px;font-size:10px}}
+
+
+/* AI Director & Storyboard Studio */
+.storyboard-lab{padding:58px 0 26px;position:relative}.storyboard-lab h2{font:600 28px "Space Grotesk";margin:12px 0}.storyboard-lab h2 em{font-style:normal;color:#a990ff}
+.storyboard-layout{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:14px;align-items:start}
+.storyboard-controls,.storyboard-output{min-width:0;padding:17px;border:1px solid #30334b;border-radius:12px;background:linear-gradient(145deg,#151a2a,#101421)}
+.storyboard-controls select{height:41px;padding:0 11px;margin-bottom:14px}.storyboard-controls textarea{height:100px;min-height:80px;margin-bottom:14px}
+.storyboard-text{width:100%;min-height:720px;resize:vertical;padding:15px;border:1px solid #30364c;border-radius:8px;background:#0b101b;color:#dce0ee;font:11px/1.8 "DM Sans",sans-serif;white-space:pre-wrap}
+.storyboard-text:focus{outline:1px solid #8f77db}
+@media(max-width:900px){.storyboard-layout{grid-template-columns:1fr}}
+@media(max-width:650px){.storyboard-lab{padding:42px 0 18px}.storyboard-lab h2{font-size:24px}.storyboard-controls,.storyboard-output{padding:12px}.storyboard-text{min-height:560px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.storyboard-lab *{scroll-behavior:auto}}
