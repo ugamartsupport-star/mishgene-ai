@@ -315,3 +315,10 @@ footer{position:relative}footer:before{content:"";position:absolute;top:-1px;lef
 @keyframes copilot-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:650px){.copilot-section{padding:43px 0 30px}.copilot-orbit{width:70px;height:70px;flex-basis:70px}.copilot-ring{width:62px;height:27px}.copilot-heading{align-items:flex-start}.copilot-messages{height:350px;padding:13px}.copilot-message{max-width:100%}.copilot-top{padding:12px}.copilot-top small{display:block;margin:3px 0 0}.copilot-compose{padding:11px}.copilot-tools{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.copilot-orbit-dot,.copilot-live-dot,.copilot-message{animation:none}}
+
+.copilot-save-row{padding:12px 18px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;border-top:1px solid #29283e;background:#111426}
+.copilot-save-row label{font-size:10px;color:#bdb4d7}
+.copilot-save-row select{max-width:190px;flex:1;min-width:130px;background:#171c2d;border:1px solid #45405e;color:#ded8f1;border-radius:7px;padding:8px;font-size:10px}
+.copilot-save-row button{background:#30264a;border:1px solid #65518e;color:#e7dcff;border-radius:7px;padding:9px 12px;font:600 10px "DM Sans";cursor:pointer}
+.copilot-save-row button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:650px){.copilot-save-row{padding:10px 12px}.copilot-save-row label{width:100%}.copilot-save-row select{max-width:none}}
