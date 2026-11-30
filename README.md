@@ -5,7 +5,7 @@ MishGene AI is a mobile-friendly AI video creation studio. The website runs on C
 ## Studio features
 
 - Platform framing presets: YouTube/web 16:9, TikTok/Reels/Shorts 9:16, square 1:1 and portrait 4:5.
-- Approximately 4- and 6-second clips.
+- A roughly 6-second AI-generated source scene, exported as a 30-second looping video.
 - Balanced (faster) and Detail (more inference steps) render profiles.
 - Cinematic, photoreal, 3D animation, commercial and fantasy visual directions.
 - Mobile-friendly interface and in-page video preview.
@@ -18,7 +18,7 @@ Free ZeroGPU access is limited, shared and queue-based. A generation may use muc
 
 ## Free video model Space
 
-The `hf-space/` folder contains a Gradio Space using the open `THUDM/CogVideoX-2b` text-to-video model.
+The `hf-space/` folder contains a Gradio Space using the open `THUDM/CogVideoX-2b` text-to-video model. The current pipeline generates a roughly 6.1-second source scene (49 frames at 8 fps), then loops that scene to create a 30-second MP4. The 30-second file is not 30 seconds of unique AI-generated motion.
 
 1. Create a Space using Gradio and eligible ZeroGPU hardware when the account qualifies.
 2. Upload `hf-space/app.py`, `hf-space/README.md`, and `hf-space/requirements.txt`.
