@@ -43,7 +43,7 @@ body{isolation:isolate;overflow-x:hidden}
 .art-core i{position:absolute;inset:-9px;border:1px solid #bba4ff66;border-radius:27px;transform:rotate(45deg);animation:core-frame 12s linear infinite}
 .orbit-dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#b7a0ff;box-shadow:0 0 12px 4px #9b7aff88}
 .orbit-dot-a{top:21px;left:42px;animation:dot-drift 7s ease-in-out infinite}.orbit-dot-b{bottom:30px;right:30px;background:#67ddff;box-shadow:0 0 13px 4px #67ddff88;animation:dot-drift 9s ease-in-out infinite reverse}
-@keyframes art-hover{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+@keyframes art-hover{0%,100%{transform:translateY(0) rotate(calc(-2deg + var(--pointer-x,0deg))) rotateX(var(--pointer-y,0deg))}50%{transform:translateY(-10px) rotate(calc(2deg + var(--pointer-x,0deg))) rotateX(var(--pointer-y,0deg))}}
 @keyframes orbit-spin{to{transform:rotate(332deg)}}
 @keyframes core-float{0%,100%{transform:translateY(0) rotateX(0)}50%{transform:translateY(-7px) rotateX(12deg)}}
 @keyframes core-symbol{50%{transform:rotate(90deg) scale(1.12)}}
