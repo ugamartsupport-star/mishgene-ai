@@ -1,5 +1,7 @@
 import os
 import tempfile
+import subprocess
+import imageio_ffmpeg
 import gradio as gr
 import spaces
 import torch
@@ -29,7 +31,8 @@ def generate_video(prompt: str, aspect: str, duration: int, quality: str, style:
         raise gr.Error("Please shorten your prompt to 1,200 characters or fewer.")
     aspect = aspect if aspect in ASPECTS else "16:9"
     width, height = ASPECTS[aspect]
-    frame_count = 33 if int(duration) == 4 else 49
+    # CogVideoX creates a short source scene; the final 30s file loops that scene.
+    frame_count = 49
     steps = 20 if quality == "detail" else 16
     style_guide = STYLE_GUIDES.get(style, STYLE_GUIDES["cinematic"])
     final_prompt = f"{prompt}. {style_guide} High visual coherence, clear subject, consistent details, polished composition."
@@ -41,15 +44,21 @@ def generate_video(prompt: str, aspect: str, duration: int, quality: str, style:
     fd, output_path = tempfile.mkstemp(suffix=".mp4")
     os.close(fd)
     export_to_video(frames, output_path, fps=8)
-    return output_path
+    extended_path = output_path.replace(".mp4", "-30s.mp4")
+    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    command = [ffmpeg, "-y", "-stream_loop", "-1", "-i", output_path, "-t", "30", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", extended_path]
+    completed = subprocess.run(command, capture_output=True, text=True, timeout=120)
+    if completed.returncode != 0 or not os.path.exists(extended_path):
+        raise gr.Error("The AI scene was created, but the 30-second video extension failed. Please retry.")
+    return extended_path
 
 
 with gr.Blocks(title="MishGene AI — Free Video Generator") as demo:
-    gr.Markdown("# MishGene AI — Video Engine\nChoose a platform frame, clip length and visual direction. Free shared GPU availability and daily quota apply.")
+    gr.Markdown("# MishGene AI — Video Engine\nChoose a platform frame and visual direction. The model creates a short AI scene and the exported file loops it to 30 seconds. Free shared GPU availability and daily quota apply.")
     prompt = gr.Textbox(label="Describe your video", placeholder="A cinematic drone shot over Kampala at golden hour...", lines=4, max_lines=8, max_length=1200)
     with gr.Row():
         aspect = gr.Dropdown(choices=list(ASPECTS.keys()), value="16:9", label="Aspect ratio")
-        duration = gr.Radio(choices=[4, 6], value=6, label="Approximate duration (seconds)")
+        duration = gr.Radio(choices=[30], value=30, label="Final video duration (seconds) — short AI scene looped to 30s")
     with gr.Row():
         quality = gr.Radio(choices=["balanced", "detail"], value="balanced", label="Render profile")
         style = gr.Dropdown(choices=list(STYLE_GUIDES.keys()), value="cinematic", label="Visual direction")

@@ -48,7 +48,7 @@ button.addEventListener("click",async()=>{
  button.disabled=true;button.innerHTML='<span class="spinner"></span> Preparing your creation…';
  notice.textContent="Connecting to the free shared GPU…";notice.className="notice show";
  try{
-  const settings={prompt,aspect:aspectEl.value,duration:Number($("duration").value),quality:$("quality").value,style:$("style").value};
+  const settings={prompt,aspect:aspectEl.value,duration:30,quality:$("quality").value,style:$("style").value};
   const response=await fetch("/api/generate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(settings)});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"The free video service is unavailable.");
   const job=data.job||{};if(!job.id)throw new Error("The free provider did not return a job ID.");
