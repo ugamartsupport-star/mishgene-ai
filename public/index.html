@@ -127,7 +127,16 @@
  <div id="canon-ai-result" class="canon-ai-result" aria-live="polite">Your character analysis or continuity report will appear here.</div>
  <div class="canon-ai-queue"><div><b>Saved review queue</b><small>Private to this browser; separate from approved project canon.</small></div><div id="canon-ai-queue-list"></div></div>
 </section>
-<p class="story-disclaimer">Memory is stored in this browser on this device. It is not cloud-synced, and the ledger does not automatically inspect or correct generated videos. Use the backup export to move your project to another device.</p>
+<section class="scene-audit-panel" aria-labelledby="scene-audit-title">
+  <div class="canon-ai-heading"><div><span class="step">LIVE AI · SCENE-BY-SCENE CHECK</span><h4 id="scene-audit-title">AI Scene <em>Continuity Audit.</em></h4><p>Compare a saved screenplay scene—or the whole script—against character histories, relationships, timeline facts, wardrobe, props, locations and your Production Bible.</p></div><span class="canon-ai-orbit" aria-hidden="true">⌁</span></div>
+  <div class="scene-audit-controls"><div><label class="field-label" for="scene-audit-select">Choose screenplay scope</label><select id="scene-audit-select"><option value="all">All screenplay scenes</option></select></div><button type="button" id="scene-audit-refresh" class="memory-secondary">↻ Reload scenes</button></div>
+  <div class="scene-audit-actions"><button type="button" id="scene-audit-run" class="generate story-generate">✦ Audit selected scene(s)</button><button type="button" id="scene-audit-save" class="memory-secondary" disabled>Save report to review queue</button></div>
+  <p id="scene-audit-status" class="canon-ai-status" role="status">Save a screenplay first. The audit reads the saved screenplay and project notes on this device when you run it.</p>
+  <div id="scene-audit-result" class="canon-ai-result" aria-live="polite">Your scene continuity report will appear here.</div>
+  <div class="scene-audit-queue"><div><b>Saved scene audit reports</b><small>Private to this browser; separate from approved canon.</small></div><div id="scene-audit-queue-list"></div></div>
+  <div class="scene-audit-note">Review only: this tool does not edit your screenplay or approved canon. It analyses text and saved asset notes, not rendered footage, and AI findings may be mistaken or incomplete.</div>
+ </section>
+ <p class="story-disclaimer">Memory is stored in this browser on this device. It is not cloud-synced, and the ledger does not automatically inspect or correct generated videos. Use the backup export to move your project to another device.</p>
 </div>
 
 <section class="screenplay-lab" id="screenplay-lab">
