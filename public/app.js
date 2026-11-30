@@ -267,3 +267,70 @@ checkHealth();
  $("sw-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("sw-output").value);$("sw-status").textContent="Screenplay copied.";}catch{$("sw-status").textContent="Clipboard unavailable. Select the screenplay text and copy it manually."; }});
  const old=saved();if(old){$("sw-output").value=old.text||"";$("sw-title").textContent=old.title||"Saved screenplay";Object.entries(old.fields||{}).forEach(([id,v])=>{if($(id))$(id).value=v;});}
 })();
+
+
+/* AI Director & Storyboard Studio: local-first shot planning from screenplay and project canon. */
+(() => {
+ const $=id=>document.getElementById(id);
+ if(!$("sb-generate"))return;
+ const key="mishgene-storyboard-v1";
+ const get=id=>($(id)?.value||"").trim();
+ const read=(k)=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch{return []}};
+ const screenplay=()=>{try{return JSON.parse(localStorage.getItem("mishgene-screenplay-v1")||"null")}catch{return null}};
+ const chars=()=>read("mishgene-characters-v1");
+ const facts=()=>read("mishgene-continuity-v1");
+ const saved=()=>{try{return JSON.parse(localStorage.getItem(key)||"null")}catch{return null}};
+ const esc=s=>(s||"").replace(/\s+/g," ").trim();
+ function build(){
+  const draft=screenplay();
+  const source=(draft?.text||$("sw-output")?.value||"").trim();
+  if(!source || !/^(INT\.|EXT\.|INT\/EXT\.|I\/E\.)/m.test(source)){
+   $("sb-status").textContent="Create a screenplay with scene headings in Screenplay Workshop first, then build your shot list.";
+   return;
+  }
+  const sceneLines=source.split(/\r?\n/);
+  const scenes=[];
+  for(let i=0;i<sceneLines.length;i++){
+   const line=sceneLines[i].trim();
+   if(/^(INT\.|EXT\.|INT\/EXT\.|I\/E\.)/i.test(line)){
+    let action="";
+    for(let j=i+1;j<Math.min(i+5,sceneLines.length);j++){
+     const t=sceneLines[j].trim();
+     if(t && !/^(ACTION:|VISUAL:|[A-Z][A-Z0-9 .'-]{1,35}$|DIALOGUE PASS:|SCENE TURN:)/.test(t)){action=t;break;}
+     if(t.startsWith("ACTION:")||t.startsWith("VISUAL:")){action=t.replace(/^(ACTION:|VISUAL:)\s*/,"");break;}
+    }
+    scenes.push({slug:line,action:esc(action)});
+   }
+  }
+  if(!scenes.length){$("sb-status").textContent="No screenplay scene headings found. Use headings beginning INT. or EXT.";return;}
+  const cast=chars(),canon=facts(),style=get("sb-style"),pacing=get("sb-pacing"),notes=get("sb-notes");
+  const castNote=cast.length?cast.map(c=>c.name+" ("+(c.role||"role not specified")+"): "+(c.look||"appearance not recorded")+". Behaviour: "+(c.personality||"not recorded")+". Wardrobe/continuity: "+(c.links||"follow saved project canon")+".").join("\n"):"No saved character profiles. Define consistent appearance and wardrobe before production.";
+  const canonNote=canon.length?canon.map(f=>"["+f.category+(f.where?" · "+f.where:"")+"] "+f.detail).join("\n"):"No continuity ledger facts saved.";
+  const patterns=[
+   ["01 · ESTABLISHING WIDE","Wide master / 24mm","Slow push-in or gentle crane","Place the audience in the geography; establish foreground, subject positions and background activity.","Environmental ambience; let the location breathe","Wide composition, layered depth, readable geography"],
+   ["02 · CHARACTER ACTION","Medium / 35–50mm","Controlled tracking or lateral move","Show the character performing the scene's main action with readable body language.","Clothing movement and location-specific foley","Keep wardrobe, screen direction and props consistent"],
+   ["03 · EMOTIONAL CLOSE-UP","Close-up / 85mm","Subtle push-in or locked frame","Capture the reaction that reveals what the character does not say.","Dialogue detail; reduce competing ambience","Natural eye-line, expressive but restrained performance"],
+   ["04 · STORY INSERT","Insert / macro","Static frame or precise rack focus","Isolate a meaningful object, gesture or visual clue connected to the scene action.","Distinct prop sound or deliberate silence","Match the exact prop design, hand, position and condition"],
+   ["05 · POINT OF VIEW","POV / 35mm","Motivated pan or measured handheld","Reveal what the character notices and why it changes their decision.","Subjective sound perspective","Maintain the character's established point of view"],
+   ["06 · SCENE BUTTON","Wide or medium profile","Slow pull-back, hold, or motivated transition","End on a changed image, decision or consequence that carries into the next scene.","Resolve into the next scene's sound bridge","Preserve geography and the scene's final character positions"]
+  ];
+  const lines=["MISHGENE AI — DIRECTOR'S SHOT PLAN",draft?.title||"Screenplay project","Visual approach: "+style,"Pacing: "+pacing,"Scenes analysed: "+scenes.length,"","PROJECT CAST & VISUAL CONTINUITY",castNote,"","PROJECT CANON",canonNote,"","DIRECTOR'S GLOBAL NOTES",notes||"No additional director notes supplied.","","SHOT-BY-SHOT PLAN"];
+  scenes.forEach((scene,index)=>{
+   lines.push("","==================================================","SCENE "+String(index+1).padStart(2,"0")+" — "+scene.slug,"SCREENPLAY ACTION: "+(scene.action||"Refer to the full screenplay for scene action."));
+   patterns.forEach((p,shotIndex)=>{
+    const shot=pacing.startsWith("Fast")&&shotIndex===5?"06 · QUICK TRANSITION / SCENE BUTTON":p[0];
+    lines.push("",shot,"Shot size / lens: "+p[1],"Camera movement: "+p[2],"Visual direction: "+p[3],"Sound: "+p[4],"Continuity / composition: "+p[5],"Character reference: "+(cast.map(c=>c.name).join(", ")||"Use screenplay character names and establish locked designs"),"Visual generation prompt: "+style+". "+scene.slug+". "+p[3]+" "+(scene.action||"Follow the screenplay action.")+" Consistent character appearance and wardrobe. "+(notes||"Cinematic lighting, clear subject separation and intentional composition.")+" No text, logos or unintended costume changes.");
+   });
+  });
+  lines.push("","PRODUCTION CHECKLIST","□ Confirm character reference images and wardrobe before each scene.","□ Lock location geography, time of day and screen direction.","□ Check every prop, injury, relationship and timeline fact against project canon.","□ Capture clean dialogue, room tone and key sound effects.","□ Review shot transitions for emotional and spatial continuity.","","HONEST WORKFLOW NOTE","This is a structured planning draft generated in the browser. It does not create images, video, audio or automatically supervise a render.");
+  $("sb-output").value=lines.join("\n");
+  $("sb-title").textContent=(draft?.title||"Project")+" — "+scenes.length+" scene shot plan";
+  $("sb-status").textContent="Shot plan built for "+scenes.length+" screenplay scene(s), using "+cast.length+" saved character profile(s) and "+canon.length+" continuity fact(s). Review and edit it before production.";
+  try{localStorage.setItem(key,JSON.stringify({title:$("sb-title").textContent,style,pacing,notes,text:$("sb-output").value,scenes,updatedAt:new Date().toISOString()}));}catch{}
+ }
+ $("sb-generate").addEventListener("click",build);
+ $("sb-save").addEventListener("click",()=>{try{localStorage.setItem(key,JSON.stringify({title:$("sb-title").textContent,style:get("sb-style"),pacing:get("sb-pacing"),notes:get("sb-notes"),text:get("sb-output"),updatedAt:new Date().toISOString()}));$("sb-status").textContent="Shot list saved in this browser.";}catch{$("sb-status").textContent="Browser storage is unavailable. Copy or export the shot list to keep it."; }});
+ $("sb-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(get("sb-output"));$("sb-status").textContent="Shot list copied.";}catch{$("sb-status").textContent="Clipboard unavailable. Select the shot list text and copy it manually."; }});
+ $("sb-export").addEventListener("click",()=>{const data={title:$("sb-title").textContent,style:get("sb-style"),pacing:get("sb-pacing"),notes:get("sb-notes"),text:get("sb-output"),exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="mishgene-storyboard.json";a.click();URL.revokeObjectURL(url);$("sb-status").textContent="Storyboard JSON export prepared."});
+ const old=saved();if(old){$("sb-output").value=old.text||"";$("sb-title").textContent=old.title||"Saved shot plan";if(old.style)$("sb-style").value=old.style;if(old.pacing)$("sb-pacing").value=old.pacing;if(old.notes)$("sb-notes").value=old.notes;}
+})();
