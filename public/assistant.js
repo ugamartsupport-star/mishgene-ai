@@ -2,7 +2,8 @@
  const $=id=>document.getElementById(id);
  const form=$("copilot-form");if(!form)return;
  const historyKey="mishgene-ai-chat-v1";
- let messages=[];\n let latestAssistantReply="";
+ let messages=[];
+ let latestAssistantReply="";
  const contextKeys={projectBrain:"mishgene-project-brain-v1",storyLab:"mishgene-story-lab-v1",characters:"mishgene-characters-v1",continuity:"mishgene-continuity-v1",screenplay:"mishgene-screenplay-v1",storyboard:"mishgene-storyboard-v1",soundEdit:"mishgene-sound-edit-v1",productionBible:"mishgene-production-bible-v1"};
  const read=key=>{try{return JSON.parse(localStorage.getItem(key)||"null")}catch{return null}};
  function projectContext(){const data={};for(const [name,key] of Object.entries(contextKeys)){const value=read(key);if(value!==null)data[name]=value;}return JSON.stringify(data).slice(0,7000);}
@@ -46,6 +47,7 @@
   finally{input.disabled=false;$("copilot-send").disabled=false;$("copilot-send").innerHTML="<span>✦</span> Ask MishGene <b>→</b>";input.focus();}
  });
  $("copilot-input").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();form.requestSubmit();}});
- $("copilot-save-reply").addEventListener("click",saveReplyToWorkspace);\n $("copilot-clear").addEventListener("click",()=>{latestAssistantReply="";$("copilot-save-reply").disabled=true;messages=[];localStorage.removeItem(historyKey);$("copilot-messages").innerHTML="";addMessage("assistant","Chat cleared. What would you like to create next?",false);$("copilot-status").textContent="A new creative conversation is ready.";});
+ $("copilot-save-reply").addEventListener("click",saveReplyToWorkspace);
+ $("copilot-clear").addEventListener("click",()=>{latestAssistantReply="";$("copilot-save-reply").disabled=true;messages=[];localStorage.removeItem(historyKey);$("copilot-messages").innerHTML="";addMessage("assistant","Chat cleared. What would you like to create next?",false);$("copilot-status").textContent="A new creative conversation is ready.";});
  renderSaved();health();
 })();
