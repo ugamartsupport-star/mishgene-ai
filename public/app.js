@@ -84,26 +84,26 @@ async function pollJob(id){
   if(!response.ok)throw new Error(data.error||"Could not check the video status.");
   if(data.status==="succeeded"){showVideo(data.output);notice.textContent="Your video is ready. Enjoy creating!";return;}
   if(data.status==="failed"){
-   throw new Error(data.error||"The free video service could not generate this video.");
+   throw new Error(data.error||"Agnes could not complete this video.");
   }
-  notice.textContent="Your video is in the shared free queue or rendering. Please keep this page open…";
+  notice.textContent="Agnes is processing your video. Please keep this page open…";
  }
- throw new Error("This render is taking longer than expected. The shared free queue may be busy; try again later.");
+ throw new Error("This render is taking longer than expected. Agnes may still be processing your request; check again later.");
 }
 button.addEventListener("click",async()=>{
  const prompt=promptEl.value.trim();notice.className="notice";result.className="result hidden";
  if(prompt.length<8){notice.textContent="Please describe your scene in at least 8 characters.";notice.className="notice show";promptEl.focus();return;}
  button.disabled=true;button.innerHTML='<span class="spinner"></span> Preparing your creation…';
- notice.textContent="Connecting to the free Agnes video service…";notice.className="notice show";
+ notice.textContent="Connecting to Agnes AI…";notice.className="notice show";
  try{
   const title=$("video-title").value.trim(),purpose=$("video-purpose").value;
   const composedPrompt=[title?"Project: "+title:"",purpose?"Format: "+purpose:"","Scene: "+prompt].filter(Boolean).join("\n");
   if(composedPrompt.length>1200)throw new Error("Your project title and format make the full brief exceed 1,200 characters. Shorten the scene description or project title.");
   const settings={prompt:composedPrompt,aspect:aspectEl.value,duration:5,quality:$("quality").value,style:$("style").value};
   const response=await fetch("/api/generate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(settings)});
-  const data=await response.json();if(!response.ok)throw new Error(data.error||"The free video service is unavailable.");
-  const job=data.job||{};if(!job.id)throw new Error("The free provider did not return a job ID.");
-  result.innerHTML="<strong>"+(job.provider||"Free video service")+" accepted your creation</strong><br>Agnes Flash generates a short 5-second, 720P clip. We’ll show it here when rendering is complete.";result.className="result";
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"Agnes video service is unavailable.");
+  const job=data.job||{};if(!job.id)throw new Error("Agnes did not return a usable job ID.");
+  result.innerHTML="<strong>"+(job.provider||"Agnes AI")+" accepted your creation</strong><br>Agnes Flash generates a short 5-second, 720P clip. We’ll show it here when rendering is complete.";result.className="result";
   await pollJob(job.id);
  }catch(error){notice.textContent=error.message||"Could not generate your video.";notice.className="notice show";if(/queue is currently full/i.test(notice.textContent))notice.textContent+=" Your prompt and settings are saved on this device; wait at least 60 seconds before clicking Create again."; }
  finally{button.disabled=false;button.innerHTML='<span>✦</span> Create my video <span class="arrow">→</span>';}
@@ -648,7 +648,7 @@ checkHealth();
  header.insertAdjacentElement("afterend",pageHeading);
  const routeInfo={
   home:{title:"Your creative universe",description:"Choose a studio and move from your first idea to a finished production.",selectors:[".hero","#creative-universe"]},
-  "create-video":{title:"AI Video Generator",description:"Turn a written creative brief into a video using the shared free GPU.",selectors:[".workspace"]},
+  "create-video":{title:"AI Video Generator",description:"Turn a written creative brief into a video using Agnes AI Video 2.5 Flash.",selectors:[".workspace"]},
   "neural-interface":{title:"Creative systems map",description:"Explore how MishGene's creative workspaces fit together.",selectors:["#neural-interface"]},
   "universe-graph":{title:"Film Universe Knowledge Graph",description:"Inspect the characters, scenes, canon and assets saved in this browser.",selectors:["#universe-graph"]},
   "creative-copilot":{title:"Creative Copilot",description:"Develop stories, challenge ideas and review continuity with the connected AI model.",selectors:["#creative-copilot"]},
