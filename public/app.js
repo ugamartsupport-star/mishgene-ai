@@ -78,24 +78,47 @@ function showVideo(url){
  result.innerHTML='<strong>Your video is ready!</strong><br><a href="'+escapeHtml(safe)+'" target="_blank" rel="noopener noreferrer" download>Open or save generated video ↗</a>';result.className="result";
 }
 let retryCountdownTimer=null;
+const agnesRetryKey="mishgene-agnes-retry-v1";
+function readAgnesRetryState(){
+ try{
+  const state=JSON.parse(localStorage.getItem(agnesRetryKey)||"{}");
+  return {attempts:Number.isFinite(state.attempts)?Math.max(0,state.attempts):0,retryAt:Number.isFinite(state.retryAt)?state.retryAt:0};
+ }catch{return {attempts:0,retryAt:0};}
+}
+function writeAgnesRetryState(state){
+ try{localStorage.setItem(agnesRetryKey,JSON.stringify(state));}catch{}
+}
+function clearAgnesRetryState(){writeAgnesRetryState({attempts:0,retryAt:0});}
 function startRetryCountdown(seconds){
  if(retryCountdownTimer)clearInterval(retryCountdownTimer);
  const retryAt=Date.now()+Math.max(1,Number(seconds)||60)*1000;
+ const state=readAgnesRetryState();writeAgnesRetryState({attempts:state.attempts,retryAt});
  const render=()=>{
   const remaining=Math.max(0,Math.ceil((retryAt-Date.now())/1000));
   if(remaining>0){
    button.disabled=true;
    button.textContent="Retry available in "+remaining+"s";
   }else{
-   clearInterval(retryCountdownTimer);
+   if(retryCountdownTimer)clearInterval(retryCountdownTimer);
    retryCountdownTimer=null;
+   const saved=readAgnesRetryState();writeAgnesRetryState({attempts:saved.attempts,retryAt:0});
    button.disabled=false;
    button.innerHTML='<span>✦</span> Create my video <span class="arrow">→</span>';
-   notice.textContent="Agnes retry window has elapsed. You can try once more; availability is still controlled by Agnes.";
+   notice.textContent="Agnes retry window has elapsed. You can try once manually; availability is still controlled by Agnes. No automatic request was sent.";
   }
  };
  render();
- retryCountdownTimer=setInterval(render,1000);
+ if(retryAt>Date.now())retryCountdownTimer=setInterval(render,1000);
+}
+function restoreAgnesRetryCountdown(){
+ const state=readAgnesRetryState();
+ if(state.retryAt>Date.now())startRetryCountdown(Math.ceil((state.retryAt-Date.now())/1000));
+ else if(state.retryAt){writeAgnesRetryState({attempts:state.attempts,retryAt:0});}
+}
+function nextAgnesRetryDelay(){
+ const state=readAgnesRetryState(),attempts=state.attempts+1;
+ writeAgnesRetryState({attempts,retryAt:0});
+ return Math.min(60*Math.pow(2,attempts-1),300);
 }
 async function pollJob(id){
  for(let i=0;i<60;i++){
@@ -123,14 +146,16 @@ button.addEventListener("click",async()=>{
   const response=await fetch("/api/generate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(settings)});
   const data=await response.json();if(!response.ok){const failure=new Error(data.error||"Agnes video service is unavailable.");failure.code=data.code||"";failure.retryAfterSeconds=data.retryAfterSeconds||60;throw failure;}
   const job=data.job||{};if(!job.id)throw new Error("Agnes did not return a usable job ID.");
+  clearAgnesRetryState();
   result.innerHTML="<strong>"+(job.provider||"Agnes AI")+" accepted your creation</strong><br>Agnes Flash generates a short 5-second, 720P clip. We’ll show it here when rendering is complete.";result.className="result";
   await pollJob(job.id);
  }catch(error){
   notice.textContent=error.message||"Could not generate your video.";
   notice.className="notice show";
   if(error.code==="AGNES_QUEUE_FULL"){
-   notice.textContent+=" Your brief is saved on this device. MishGene will not resubmit automatically.";
-   startRetryCountdown(error.retryAfterSeconds||60);
+   const retrySeconds=nextAgnesRetryDelay();
+   notice.textContent+=" Your brief is saved on this device. MishGene will not resubmit automatically. The manual wait increases after repeated queue-full responses.";
+   startRetryCountdown(retrySeconds);
   }
  }
  finally{
@@ -140,6 +165,7 @@ button.addEventListener("click",async()=>{
   }
  }
 });
+restoreAgnesRetryCountdown();
 checkHealth();
 /* Lightweight motion enhancements; respects reduced-motion and touch devices. */
 (() => {
