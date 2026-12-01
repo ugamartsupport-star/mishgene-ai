@@ -77,6 +77,26 @@ function showVideo(url){
  $("canvas").innerHTML='<video controls playsinline autoplay muted src="'+escapeHtml(safe)+'" style="width:100%;height:100%;object-fit:contain;background:#05060a"></video>';
  result.innerHTML='<strong>Your video is ready!</strong><br><a href="'+escapeHtml(safe)+'" target="_blank" rel="noopener noreferrer" download>Open or save generated video ↗</a>';result.className="result";
 }
+let retryCountdownTimer=null;
+function startRetryCountdown(seconds){
+ if(retryCountdownTimer)clearInterval(retryCountdownTimer);
+ const retryAt=Date.now()+Math.max(1,Number(seconds)||60)*1000;
+ const render=()=>{
+  const remaining=Math.max(0,Math.ceil((retryAt-Date.now())/1000));
+  if(remaining>0){
+   button.disabled=true;
+   button.textContent="Retry available in "+remaining+"s";
+  }else{
+   clearInterval(retryCountdownTimer);
+   retryCountdownTimer=null;
+   button.disabled=false;
+   button.innerHTML='<span>✦</span> Create my video <span class="arrow">→</span>';
+   notice.textContent="Agnes retry window has elapsed. You can try once more; availability is still controlled by Agnes.";
+  }
+ };
+ render();
+ retryCountdownTimer=setInterval(render,1000);
+}
 async function pollJob(id){
  for(let i=0;i<60;i++){
   await new Promise(resolve=>setTimeout(resolve,15000));
@@ -101,12 +121,24 @@ button.addEventListener("click",async()=>{
   if(composedPrompt.length>1200)throw new Error("Your project title and format make the full brief exceed 1,200 characters. Shorten the scene description or project title.");
   const settings={prompt:composedPrompt,aspect:aspectEl.value,duration:5,quality:$("quality").value,style:$("style").value};
   const response=await fetch("/api/generate",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(settings)});
-  const data=await response.json();if(!response.ok)throw new Error(data.error||"Agnes video service is unavailable.");
+  const data=await response.json();if(!response.ok){const failure=new Error(data.error||"Agnes video service is unavailable.");failure.code=data.code||"";failure.retryAfterSeconds=data.retryAfterSeconds||60;throw failure;}
   const job=data.job||{};if(!job.id)throw new Error("Agnes did not return a usable job ID.");
   result.innerHTML="<strong>"+(job.provider||"Agnes AI")+" accepted your creation</strong><br>Agnes Flash generates a short 5-second, 720P clip. We’ll show it here when rendering is complete.";result.className="result";
   await pollJob(job.id);
- }catch(error){notice.textContent=error.message||"Could not generate your video.";notice.className="notice show";if(/queue is currently full/i.test(notice.textContent))notice.textContent+=" Your prompt and settings are saved on this device; wait at least 60 seconds before clicking Create again."; }
- finally{button.disabled=false;button.innerHTML='<span>✦</span> Create my video <span class="arrow">→</span>';}
+ }catch(error){
+  notice.textContent=error.message||"Could not generate your video.";
+  notice.className="notice show";
+  if(error.code==="AGNES_QUEUE_FULL"){
+   notice.textContent+=" Your brief is saved on this device. MishGene will not resubmit automatically.";
+   startRetryCountdown(error.retryAfterSeconds||60);
+  }
+ }
+ finally{
+  if(!retryCountdownTimer){
+   button.disabled=false;
+   button.innerHTML='<span>✦</span> Create my video <span class="arrow">→</span>';
+  }
+ }
 });
 checkHealth();
 /* Lightweight motion enhancements; respects reduced-motion and touch devices. */
