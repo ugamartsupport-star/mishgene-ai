@@ -40,21 +40,22 @@ async function api(request,env){
    return json({ok:true,reply:cleanText(answer,9000),model:"@cf/meta/llama-3.2-3b-instruct",provider:"Cloudflare Workers AI"});
   }catch(error){return json({error:"The free AI service is busy or its daily allowance is unavailable. Try again later. No paid fallback is configured."},503);}
  }
- if(request.method==="GET"&&url.pathname==="/api/health"){const agnes=agnesReady(env),hf=hfReady(env);const missing=[];if(!agnes)missing.push("AGNES_API_KEY");if(!hf){if(!cleanText(env.HF_SPACE_URL,300))missing.push("HF_SPACE_URL");if(!env.HF_TOKEN)missing.push("HF_TOKEN");}return json({ok:true,app:env.APP_NAME||"MishGene AI",mode:agnes?"agnes-free-primary":hf?"huggingface-free-fallback-only":"video-setup-required",videoReady:agnes||hf,primaryReady:agnes,fallbackReady:hf,missing,provider:agnes?(hf?"Agnes AI with Hugging Face fallback":"Agnes AI; Hugging Face fallback not configured"):"Hugging Face ZeroGPU fallback",model:agnes?"agnes-video-2.5-flash":"Hugging Face Space",billing:"Free Agnes Flash model only; no paid model or paid fallback is configured",aiAssistant:Boolean(env.AI)});}
+ if(request.method==="GET"&&url.pathname==="/api/health"){const agnes=agnesReady(env);return json({ok:true,app:env.APP_NAME||"MishGene AI",mode:agnes?"agnes-free-primary":"video-setup-required",videoReady:agnes,primaryReady:agnes,fallbackReady:false,missing:agnes?[]:["AGNES_API_KEY"],provider:agnes?"Agnes AI Video 2.5 Flash":"Agnes AI setup required",model:"agnes-video-2.5-flash",billing:"Agnes only. No Hugging Face, paid model, or paid fallback is used.",aiAssistant:Boolean(env.AI)});}
+
  if(request.method==="POST"&&url.pathname==="/api/generate"){
   let body;try{body=await request.json();}catch{return json({error:"Please send valid JSON."},400);}
   const prompt=cleanText(body.prompt),aspect=["16:9","9:16","1:1","4:5"].includes(body.aspect)?body.aspect:"16:9",quality=["balanced","detail"].includes(body.quality)?body.quality:"balanced",style=["cinematic","photoreal","animation","commercial","fantasy"].includes(body.style)?body.style:"cinematic";
   if(prompt.length<8)return json({error:"Describe your video in at least 8 characters."},400);
-  if(body.provider==="huggingface"){try{return json(await startHuggingFace(prompt,aspect,quality,style,env),202);}catch(error){return json({error:cleanText(error.message,450)||"Hugging Face fallback failed."},503);}}
+  if(body.provider==="huggingface")return json({error:"Hugging Face is disabled in MishGene. Agnes AI is the only video provider."},410);
   if(agnesReady(env)){
    try{return json(await startAgnes(prompt,aspect,env),202);}
    catch(agnesError){
-    if(hfReady(env)){try{const fallback=await startHuggingFace(prompt,aspect,quality,style,env);fallback.fallbackReason="Agnes could not accept the request; switched to Hugging Face.";return json(fallback,202);}catch(hfError){return json({error:"Agnes failed ("+cleanText(agnesError.message,180)+") and Hugging Face fallback failed ("+cleanText(hfError.message,180)+")."},503);}}
-    return json({error:"Agnes could not accept this video request: "+cleanText(agnesError.message,350)+". Hugging Face fallback is not configured yet."},503);
-   }
+    const detail=cleanText(agnesError.message,350)||"Agnes could not accept the request.";
+    const queueFull=/queue\s*(is\s*)?full|too many requests|rate limit/i.test(detail);
+    return json({error:queueFull?"Agnes video queue is currently full. Your brief is still saved in this browser. Wait about 60 seconds, then retry once. No other provider will be used.":"Agnes could not accept this video request: "+detail+". Your brief remains saved; no fallback provider will be used.",code:queueFull?"AGNES_QUEUE_FULL":"AGNES_REQUEST_FAILED",retryAfterSeconds:queueFull?60:null},503);
+   }}
   }
-  if(hfReady(env)){try{return json(await startHuggingFace(prompt,aspect,quality,style,env),202);}catch(error){return json({error:cleanText(error.message,450)},503);}}
-  return json({error:"Video generation is not connected. Add AGNES_API_KEY as a Cloudflare Worker secret. Hugging Face fallback can be enabled with HF_SPACE_URL and HF_TOKEN. Never put keys in the website or GitHub."},503);
+  return json({error:"Agnes video generation is not connected. Add AGNES_API_KEY as a Cloudflare Worker secret. No other video provider or paid fallback will be used. Never put keys in the website or GitHub."},503);
  }
  const match=url.pathname.match(/^\/api\/status\/([a-zA-Z0-9_-]+)$/);
  if(request.method==="GET"&&match){
