@@ -19,12 +19,12 @@ async function startAgnes(prompt,aspect,env){
  if(!upstream.ok)throw new Error(cleanText(data.message||data.error||data.detail,350)||("Agnes returned HTTP "+upstream.status+"."));
  const id=cleanText(data.video_id||data.task_id||data.id,180);
  if(!id)throw new Error("Agnes accepted no usable video ID.");
- return {mode:"agnes-free",job:{id:"ag_"+id,status:"queued",provider:"Agnes AI"}};
+ return {mode:"agnes-single-provider",job:{id:"ag_"+id,status:"queued",provider:"Agnes AI"}};
 }
 function extractVideo(value,base){let item=Array.isArray(value)?value[0]:value;if(item&&typeof item==="object"){const nested=item.video;item=item.url||(nested&&typeof nested==="object"?nested.url||nested.path:nested)||item.path||item.name;}if(typeof item!=="string"||!item)return null;if(/^https:\/\//i.test(item))return item;if(item.startsWith("/"))return base+item;if(item.startsWith("gradio_api/")||item.startsWith("file="))return base+"/gradio_api/"+item.replace(/^\//,"");return null;}
 async function api(request,env){
  const url=new URL(request.url);
- if(request.method==="GET"&&url.pathname==="/api/assistant/health"){return json({ok:true,ready:Boolean(env.AI),provider:"Cloudflare Workers AI",model:"@cf/meta/llama-3.2-3b-instruct",billing:"Free daily allocation only; no paid fallback"});}
+ if(request.method==="GET"&&url.pathname==="/api/assistant/health"){return json({ok:true,ready:Boolean(env.AI),provider:"Cloudflare Workers AI",model:"@cf/meta/llama-3.2-3b-instruct",billing:"Cloudflare Workers AI; account limits and terms apply; no paid fallback"});}
  if(request.method==="POST"&&url.pathname==="/api/assistant"){
   let body;try{body=await request.json();}catch{return json({error:"Please send a valid message."},400);}
   if(!env.AI||typeof env.AI.run!=="function")return json({error:"The AI binding is not enabled on this Worker yet. Add the Workers AI binding named AI and redeploy. No paid provider will be used."},503);
@@ -38,9 +38,9 @@ async function api(request,env){
    const answer=typeof output==="string"?output:output?.response||output?.choices?.[0]?.message?.content||"";
    if(!answer)return json({error:"The AI model returned an empty reply. Please try again."},502);
    return json({ok:true,reply:cleanText(answer,9000),model:"@cf/meta/llama-3.2-3b-instruct",provider:"Cloudflare Workers AI"});
-  }catch(error){return json({error:"The free AI service is busy or its daily allowance is unavailable. Try again later. No paid fallback is configured."},503);}
+  }catch(error){return json({error:"Cloudflare Workers AI is unavailable or its account limits have been reached. Try again later. No paid fallback is configured."},503);}
  }
- if(request.method==="GET"&&url.pathname==="/api/health"){const agnes=agnesReady(env);return json({ok:true,app:env.APP_NAME||"MishGene AI",mode:agnes?"agnes-free-primary":"video-setup-required",videoReady:agnes,primaryReady:agnes,fallbackReady:false,missing:agnes?[]:["AGNES_API_KEY"],provider:agnes?"Agnes AI Video 2.5 Flash":"Agnes AI setup required",model:"agnes-video-2.5-flash",billing:"Agnes only. No Hugging Face, paid model, or paid fallback is used.",aiAssistant:Boolean(env.AI)});}
+ if(request.method==="GET"&&url.pathname==="/api/health"){const agnes=agnesReady(env);return json({ok:true,app:env.APP_NAME||"MishGene AI",mode:agnes?"agnes-single-provider":"video-setup-required",videoReady:agnes,primaryReady:agnes,fallbackReady:false,missing:agnes?[]:["AGNES_API_KEY"],provider:agnes?"Agnes AI Video 2.5 Flash":"Agnes AI setup required",model:"agnes-video-2.5-flash",billing:"Agnes only. No Hugging Face, paid model, or paid fallback is used.",aiAssistant:Boolean(env.AI)});}
 
  if(request.method==="POST"&&url.pathname==="/api/generate"){
   let body;try{body=await request.json();}catch{return json({error:"Please send valid JSON."},400);}
