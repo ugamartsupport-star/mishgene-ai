@@ -53,7 +53,7 @@ async function api(request,env){
     const detail=cleanText(agnesError.message,350)||"Agnes could not accept the request.";
     const queueFull=/queue\s*(is\s*)?full|too many requests|rate limit/i.test(detail);
     return json({error:queueFull?"Agnes video queue is currently full. Your brief is still saved in this browser. Wait about 60 seconds, then retry once. No other provider will be used.":"Agnes could not accept this video request: "+detail+". Your brief remains saved; no fallback provider will be used.",code:queueFull?"AGNES_QUEUE_FULL":"AGNES_REQUEST_FAILED",retryAfterSeconds:queueFull?60:null},503);
-   }}
+   }
   }
   return json({error:"Agnes video generation is not connected. Add AGNES_API_KEY as a Cloudflare Worker secret. No other video provider or paid fallback will be used. Never put keys in the website or GitHub."},503);
  }
@@ -72,9 +72,7 @@ async function api(request,env){
     return json({status:"processing",progress:Number.isFinite(data.progress)?data.progress:null});
    }catch{return json({status:"failed",error:"Could not reach Agnes to check the video status."});}
   }
-  const hfId=id.startsWith("hf_")?id.slice(3):id;
-  const base=spaceBase(env);if(!base)return json({error:"Hugging Face fallback is not configured."},503);
-  try{const upstream=await fetch(base+"/gradio_api/call/generate/"+encodeURIComponent(hfId),{method:"GET",headers:{authorization:"Bearer "+env.HF_TOKEN,accept:"text/event-stream"}});if(!upstream.ok)return json({error:"Could not retrieve the Hugging Face fallback job status."},502);const stream=await upstream.text();let event="",lastData="";for(const line of stream.split(/\r?\n/)){if(line.startsWith("event:"))event=line.slice(6).trim();if(line.startsWith("data:"))lastData=line.slice(5).trim();}if(event==="error")return json({status:"failed",error:"Hugging Face could not complete this fallback video."});if(event!=="complete"||!lastData)return json({status:"processing"});let payload;try{payload=JSON.parse(lastData);}catch{return json({status:"failed",error:"Hugging Face returned an unreadable result."});}const video=extractVideo(payload,base);if(!video)return json({status:"failed",error:"Hugging Face finished but returned no playable video."});return json({status:"succeeded",output:video,provider:"Hugging Face"});}catch{return json({error:"Could not retrieve the Hugging Face fallback job status."},502);}
+  return json({error:"Hugging Face jobs are disabled in MishGene."},410);
  }
  return json({error:"API route not found."},404);
 }
